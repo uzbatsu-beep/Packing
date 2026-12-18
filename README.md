@@ -8,7 +8,8 @@
 
 ## Быстрый старт
 
-Откройте `Packing.html` в современном браузере — этого достаточно. Сервер и сборка не нужны.
+- **Онлайн (GitHub Pages):** https://uzbatsu-beep.github.io/Packing/
+- **Локально:** откройте `Packing.html` в современном браузере — сервер и сборка не нужны.
 
 Навигация: `#p{1-4}-{якорь}` (например, `#p2-m7`), Ctrl+K — глобальный поиск, кнопки в шапке — тема, оглавление, печать/PDF.
 
@@ -60,7 +61,8 @@ package-lock.json        фиксация версии jsdom для CI (посл
 tests/regression.mjs     статическая регрессия
 tests/dom_smoke.mjs      DOM-смоук (jsdom)
 tools/format_parts.py    канонический форматтер PARTS
-.github/workflows/ci.yml CI: регрессия + смоук
+.github/workflows/ci.yml    CI: регрессия + смоук
+.github/workflows/pages.yml публикация на GitHub Pages (index.html + Packing.html)
 ```
 
 Внутри `Packing.html`: helpers → SVG-хелперы → `FIGS` → `PARTS` → `CONTROL` → `DEFECTS`/`GLOSSARY` → `WS`/`WIDGETS` → рендер → роутинг, поиск, тема, печать.
