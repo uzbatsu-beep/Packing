@@ -209,6 +209,8 @@ if (X) {
 const vcount = [...html.matchAll(/1\.4 от 21 декабря 2026/g)].length;
 t("version 1.4 present x2+", vcount >= 2, String(vcount));
 t("quiz modal and printAllBtn present", html.includes('id="quizModal"') && html.includes('id="printAllBtn"'));
+t("print CSS resets dark theme vars", /@media print\{[\s\S]*--ink:#111/.test(html));
+t("DataMatrix label escapes <GS>", html.includes("используйте &lt;GS&gt; или ASCII 29"));
 t("no powder keys left", !/pc-|PowderCoat/.test(html));
 t("no hpdc keys left", !/hpdc-/.test(html));
 t("no placeholder markers", !/__[A-Z0-9_]+__/.test(html));

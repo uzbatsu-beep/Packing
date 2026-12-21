@@ -379,6 +379,7 @@ header{flex-wrap:wrap;height:auto;min-height:var(--head);padding:8px 12px;gap:8p
 html{scroll-behavior:auto}
 }
 @media print{
+:root,body,body[data-part]{--bg:#fff;--s1:#fff;--s2:#f5f5f5;--s3:#eaeaea;--ink:#111;--body:#222;--dim:#4a515d;--line:#ccc;--line2:#999;--acc:#8a4500;--acc2:#7a3500;--ok:#0d6e3e;--warn:#8a5200;--bad:#b51f2d;--info:#085da8;--cyan:#005f8c;--magenta:#a81c50;--violet:#6328c9;--blue:#2452bd;--lime:#456800}
 header,aside,.scrim,#searchModal,#quizModal,.bg,.upbtn,.pager,.ctas,.w-actions,.tabs,.dfilters,.preset-bar,.top-actions{display:none!important}
 body.print-all .shell{display:none!important}
 body.print-all #printAllHost{display:block!important}
@@ -386,14 +387,14 @@ body.print-all #printAllHost{display:block!important}
 body{background:#fff;color:#111}
 .shell{display:block;padding:0;max-width:none}
 .module{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important}
-.cover,.widget,.figwrap,.tbl-wrap,.formula,.callout,.colcard,.rules,.step,.w-out,.w-panel,.dcard,.gterm,.w-svgbox{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important;break-inside:avoid}
-.cover h1,.m-head h2,h3.sub,.w-head h3,.colcard h3,.dcard h4,.gterm dt,.kv .val,td:first-child,.step h3{color:#000!important}
-.blk p,.m-lead,.cover .lead,td,.colcard li,.rules li,.w-txt,.drow p,.gterm dd{color:#222!important}
-.stat b,.w-out .v,.formula .fx,.m-num,.eyebrow,.figcap b{color:#b35400!important}
+.cover,.widget,.figwrap,.tbl-wrap,.formula,.callout,.colcard,.rules,.step,.w-out,.w-panel,.dcard,.gterm,.w-svgbox,.colophon{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important;break-inside:avoid}
+.cover h1,.m-head h2,h3.sub,.w-head h3,.colcard h3,.dcard h4,.gterm dt,.kv .val,td:first-child,.step h3,.callout b.tt,th{color:#000!important}
+.blk p,.m-lead,.cover .lead,td,.colcard li,.rules li,.w-txt,.drow p,.gterm dd,.colophon,.field label,.w-out .l,.stat span,.step .s{color:#222!important}
+.stat b,.w-out .v,.formula .fx,.m-num,.eyebrow,.figcap b,.step .n{color:#8a4500!important}
 .rv{opacity:1;transform:none}
 .fig .tD,.fig .tI{fill:#333}.fig .ln{stroke:#999}.fig .fS,.fig .fS2{fill:#eee}
-.fig .tA{fill:#9a5a00}.fig .tG{fill:#0e7c46}.fig .tW{fill:#96600a}.fig .tB{fill:#c22736}.fig .tC{fill:#0075ad}.fig .tM{fill:#c2255c}
-.fig .ac{stroke:#9a5a00}.fig .gd{stroke:#0e7c46}.fig .wn{stroke:#96600a}.fig .bd{stroke:#c22736}.fig .cy{stroke:#0075ad}.fig .mg{stroke:#c2255c}.fig .bl{stroke:#2f5fd0}.fig .vi{stroke:#7c3aed}.fig .lm{stroke:#5c8a00}
+.fig .tA{fill:#8a4500}.fig .tG{fill:#0d6e3e}.fig .tW{fill:#8a5200}.fig .tB{fill:#b51f2d}.fig .tC{fill:#005f8c}.fig .tM{fill:#a81c50}
+.fig .ac{stroke:#8a4500}.fig .gd{stroke:#0d6e3e}.fig .wn{stroke:#8a5200}.fig .bd{stroke:#b51f2d}.fig .cy{stroke:#005f8c}.fig .mg{stroke:#a81c50}.fig .bl{stroke:#2452bd}.fig .vi{stroke:#6328c9}.fig .lm{stroke:#456800}
 }
 
 </style>
@@ -2226,7 +2227,7 @@ root.innerHTML=`<div class="tabs" id="eaTabs" role="tablist" style="margin-botto
 <div id="eaPaneEan"${tab!=="ean"?" hidden":""}><div class="w-grid">${field("12 цифр (расчёт) или 13 цифр (проверка)","12–13 цифр",`type="text" inputmode="numeric" maxlength="17" id="eaCode" value="${av("eaCode","460123456789")}"`)}</div>
 <div class="w-outs">${out("eaSum","Сумма по алгоритму GS1","")}${out("eaCheck","Контрольная цифра","")}${out("eaFull","Полный код EAN-13","")}<div class="w-out"><div class="l">Проверка</div><div style="margin-top:7px" id="eaB">—</div></div></div>
 <div id="eaBarWrap" class="bc-box" hidden></div></div>
-<div id="eaPaneDm"${tab!=="dm"?" hidden":""}><div class="preset-bar"><span class="plab">Пресет ЧЗ (радиаторы):</span><button type="button" class="mini-btn" data-dmpre="93">Короткий · AI (93)</button><button type="button" class="mini-btn" data-dmpre="9192">Полный · AI (91/92)</button></div><div class="w-grid">${field("Строка скана DataMatrix (используйте <GS> или ASCII 29)","GS1",`type="text" id="dmInput" value="${av("dmInput","0104601234567893215A1B2C<GS>93dGVz")}"`)}</div>
+<div id="eaPaneDm"${tab!=="dm"?" hidden":""}><div class="preset-bar"><span class="plab">Пресет ЧЗ (радиаторы):</span><button type="button" class="mini-btn" data-dmpre="93">Короткий · AI (93)</button><button type="button" class="mini-btn" data-dmpre="9192">Полный · AI (91/92)</button></div><div class="w-grid">${field("Строка скана DataMatrix (используйте &lt;GS&gt; или ASCII 29)","GS1",`type="text" id="dmInput" value="${av("dmInput","0104601234567893215A1B2C<GS>93dGVz")}"`)}</div>
 <div class="w-outs">${out("dmGtin","AI (01) GTIN-14","")}${out("dmSer","AI (21) Серийный","")}${out("dmTail","AI (93 / 91–92) Крипто","")}<div class="w-out"><div class="l">Разбор структуры ЧЗ</div><div style="margin-top:7px" id="dmB">—</div></div></div></div>
 <div id="eaPaneSscc"${tab!=="sscc"?" hidden":""}><div class="w-grid">${field("17 цифр (расчёт) или 18 цифр (проверка) SSCC","17–18 цифр",`type="text" inputmode="numeric" maxlength="22" id="ssInput" value="${av("ssInput","04601234500000001")}"`)}</div>
 <div class="w-outs">${out("ssCheck","Контрольная цифра","")}${out("ssFull","Полный SSCC-18","")}${out("ssGs1","Строка GS1-128","")}<div class="w-out"><div class="l">Проверка SSCC</div><div style="margin-top:7px" id="ssB">—</div></div></div></div>

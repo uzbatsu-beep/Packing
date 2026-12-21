@@ -81,6 +81,7 @@ setv("#eaCode", "460123456789");
 t("ean13 renders live SVG barcode", !!document.querySelector("#eaBarWrap svg"));
 {
   document.querySelector('[data-eatab="dm"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  t("ean13 DataMatrix label renders literal <GS>", (document.querySelector('label[for="dmInput"]')?.textContent || "").includes("<GS>"), document.querySelector('label[for="dmInput"]')?.textContent);
   t("ean13 DataMatrix parses GTIN-14 and AI 93 default", (document.querySelector("#dmGtin")?.textContent || "").includes("04601234567893") && (document.querySelector("#dmB")?.textContent || "").includes("корректна") && (document.querySelector("#dmB")?.textContent || "").includes("AI 93"), document.querySelector("#dmB")?.textContent);
   document.querySelector('[data-dmpre="9192"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   t("ean13 DataMatrix preset 91/92 parses 4+44 crypto", (document.querySelector("#dmB")?.textContent || "").includes("AI 91/92 (4+44 зн.)"), document.querySelector("#dmB")?.textContent);
