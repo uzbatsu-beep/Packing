@@ -81,7 +81,10 @@ setv("#eaCode", "460123456789");
 t("ean13 renders live SVG barcode", !!document.querySelector("#eaBarWrap svg"));
 {
   document.querySelector('[data-eatab="dm"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
-  t("ean13 DataMatrix parses GTIN-14", (document.querySelector("#dmGtin")?.textContent || "").includes("04601234567893") && (document.querySelector("#dmB")?.textContent || "").includes("корректна"), document.querySelector("#dmB")?.textContent);
+  t("ean13 DataMatrix parses GTIN-14 and AI 93 default", (document.querySelector("#dmGtin")?.textContent || "").includes("04601234567893") && (document.querySelector("#dmB")?.textContent || "").includes("корректна") && (document.querySelector("#dmB")?.textContent || "").includes("AI 93"), document.querySelector("#dmB")?.textContent);
+  document.querySelector('[data-dmpre="9192"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  t("ean13 DataMatrix preset 91/92 parses 4+44 crypto", (document.querySelector("#dmB")?.textContent || "").includes("AI 91/92 (4+44 зн.)"), document.querySelector("#dmB")?.textContent);
+  document.querySelector('[data-dmpre="93"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   setv("#dmInput", "0104601234567893215A1B2C3D91EE06");
   t("ean13 DataMatrix flags missing GS separator", (document.querySelector("#dmB")?.textContent || "").includes("нет разделителя GS"), document.querySelector("#dmB")?.textContent);
   document.querySelector('[data-eatab="sscc"]').dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
@@ -102,6 +105,15 @@ t("palletcalc invalid input clears outputs", (document.querySelector("#plGross")
 setv("#plL", "1300");
 t("palletcalc oversize does not fit", (document.querySelector("#plLayer")?.textContent || "").includes("0") && (document.querySelector("#plVerdict")?.textContent || "").includes("не укладывается"), document.querySelector("#plVerdict")?.textContent);
 setv("#plL", "780");
+{
+  const sel = document.querySelector("#plPallet");
+  sel.value = "1200x800|1250"; sel.dispatchEvent(new window.Event("change", { bubbles: true }));
+  setv("#plM", "80");
+  t("palletcalc GOST 33757 pallet flags >1250 kg load", (document.querySelector("#plVerdict")?.textContent || "").includes(">1250 кг"), document.querySelector("#plVerdict")?.textContent);
+  sel.value = "1200x800|1500"; sel.dispatchEvent(new window.Event("change", { bubbles: true }));
+  t("palletcalc EPAL 1500 kg accepts 1465 kg load", (document.querySelector("#plVerdict")?.textContent || "").includes("без свеса"), document.querySelector("#plVerdict")?.textContent);
+  setv("#plM", "14");
+}
 t("strapcalc 139 MPa / 53 %", (document.querySelector("#stStress")?.textContent || "").includes("139") && (document.querySelector("#stUtil")?.textContent || "").includes("53"), document.querySelector("#stStress")?.textContent + "/" + document.querySelector("#stUtil")?.textContent);
 t("strapcalc weld load 67 % at 80 % eff", (document.querySelector("#stWeld")?.textContent || "").includes("67"), document.querySelector("#stWeld")?.textContent);
 setv("#stF", "3000");

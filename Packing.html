@@ -810,7 +810,7 @@ const PARTS=[
               [
                 "Термоусаживаемая плёнка, первичная",
                 "облегает радиатор, отделяет покрытие от картона и соседних изделий",
-                "полимер (ПВД / LDPE 50–100 мкм для тяжёлого металла vs ПОФ / POF); ориентация усадки MD/TD; коэффициент трения COF (скользкая → сдвиг слоёв паллета); акклиматизация рулона"
+                "полимер (ПВД / LDPE по ГОСТ 25951-83: марки У/О 30–100 мкм с усадкой до 50–60 %, марка Т 70–100 мкм, паллетная марка П 80–200 мкм с усадкой 30–40 % / 20–25 %, допуск толщины ±15–20 %; альтернатива — ПОФ / POF); ориентация усадки MD/TD; коэффициент трения COF (скользкая → сдвиг слоёв паллета); акклиматизация рулона"
               ],
               [
                 "Термоусаживаемая плёнка, вторичная",
@@ -834,8 +834,8 @@ const PARTS=[
               ],
               [
                 "Поддоны",
-                "несущая единица паллета (ГОСТ 33757 / EPAL)",
-                "динамическая грузоподъёмность, влажность (разброс тары ±3–5 кг), отсутствие торчащих гвоздей и сколов, термообработка ISPM-15 для экспорта"
+                "несущая единица паллета (ГОСТ 33757-2016 / EPAL EUR-1)",
+                "динамическая грузоподъёмность (1200 × 800 мм по ГОСТ 33757-2016: стандарт 1000–1250 кг, усиленный / EPAL EUR-1 — до 1500 кг; масса ≤ 40 кг, допуск размеров ±5 мм), влажность (разброс тары ±3–5 кг), отсутствие торчащих гвоздей и сколов, термообработка ISPM-15 для экспорта"
               ],
               [
                 "Этикеточный материал и риббон",
@@ -908,6 +908,30 @@ const PARTS=[
             "warn",
             "Что нельзя выдумывать из названий линий",
             "Конкретные модели машин, скорости, температуры тоннелей, усилия натяжения и программы робота в пособии не заданы: их берут из паспортов и руководств именно установленных экземпляров Meccanica Moderna, Casarini Robotica и Cyklop. Реестр вопросов для уточнения — " + xref(4, "ref-sources", "раздел R4 части 4") + "."
+          ),
+          TB(
+            [
+              "Производитель (типовые серии каталога)",
+              "Характерные узлы и возможности",
+              "Что уточнить по шильдику на заводе"
+            ],
+            [
+              [
+                "Meccanica Moderna 2 (Италия, с 1982 г.)",
+                "две схемы обвязки ПВД-рукавом: «Cravatta» (замкнутый рукав без боковых сборок — для плоских радиаторов) и «Doppia Bobina» (двойной рулон с боковыми сборками для тяжёлых пачек); автоматические линии уровня RS42-20 с приводными рольгангами и термотоннелем",
+                "точная модель, схема обёртки (Cravatta / Doppia Bobina), какие посты автоматические, а какие ручные"
+              ],
+              [
+                "Casarini Robotica (Castellarano, Италия)",
+                "системная интеграция промышленных роботов Hyundai Robotics (и коботов Hanwha); ПО укладки слоёв HRPallet; серво-, вакуумные и магнитные EOAT-захваты; автоукладчик межслойных прокладок (interfalda)",
+                "модель манипулятора, конструкция EOAT-захвата, рецепты слоёв и фактическое время цикла"
+              ],
+              [
+                "Cyklop",
+                "стреппинг серий XP / SPE (XP 111, XP 112 MVB) со сварочной головкой CFH-1 (интервальное натяжение до 5500 Н, подача ~2,9 м/с, сварка трением 1,5–2,0 с, ленты ПП/ПЭТ 9–15,5 мм); паллетообмотчики CTT 230/300 и CST 935 с кареткой EcoStretch / GL 215 (престретч 30–300 % на CTT 230 и до 400 % на CTT 300); комбинированный комплекс TwinPack",
+                "раздельные машины или TwinPack, последовательность «лента / стретч», рецепты натяжения и престретча с HMI"
+              ]
+            ]
           ),
           RULES(
             [
@@ -1121,7 +1145,7 @@ const PARTS=[
               ],
               [
                 "Код DataMatrix Честного знака",
-                "индивидуальная идентификация единицы товара по ГОСТ ISO/IEC 16022-2025: структура GS1 (01) GTIN-14 + (21) серийный номер + разделитель GS (ASCII 29) + (91/92) криптохвост",
+                "индивидуальная идентификация единицы товара по ГОСТ ISO/IEC 16022-2025: структура GS1 (01) GTIN-14 + (21) 6-символьный серийный номер (1-й знак — код страны ЕАЭС, напр. 5 для РФ) + разделитель GS (ASCII 29) + криптохвост (93) 4 знака либо (91/92) 4+44 знака; модуль ≥ 0,255 мм",
                 "потеря разделителя GS, класс качества ниже C (1,5) по ГОСТ ISO/IEC 15415-2026 или нанесение на чужое изделие"
               ],
               [
@@ -1130,8 +1154,8 @@ const PARTS=[
                 "отсутствуют обязательные поля ГОСТ или текст расходится с кодом и паспортом"
               ],
               [
-                "Паспорт изделия (ГОСТ 31311-2022 п. 5.18)",
-                "монтажные, технические и гарантийные данные на государственном языке + штамп ОТК",
+                "Паспорт изделия (ГОСТ 31311-2022 п. 5.18.6)",
+                "паспорт, инструкция по монтажу и эксплуатации на государственном языке + штамп ОТК (сопроводительный талон может быть сокращённым со ссылкой на сайт изготовителя)",
                 "паспорт не вложен, выдут вентиляторами тоннеля оп. 4 или вложен от другого типоразмера"
               ]
             ]
@@ -1145,7 +1169,7 @@ const PARTS=[
           CAL(
             "warn",
             "Честный знак (ПП РФ от 30.11.2026 № 1630) и верификация сквозь плёнку",
-            "Для радиаторов, конвекторов и котлов утверждены обязательные этапы: 01.03.2027 — регистрация участников, 01.06.2027 — обязательная маркировка DataMatrix производителями/импортёрами, 01.12.2027 — обязательный ЭДО с поэкземплярным УПД (требует агрегации паллетов), 01.03.2028 — вывод из оборота через ККТ (остатки без кодов до 30.11.2027). Запрещено печатать КИЗ на прозрачной обёрточной плёнке. Поскольку плёнка оп. 4 «съедает» 0,5–1,0 грейда за счёт бликов и преломления, печать на оп. 3 настраивают на класс A/B (3,0–4,0), чтобы после оп. 4 оставался допустимый класс не ниже C (1,5) по ГОСТ ISO/IEC 15415-2026; камеры верификации оснащают кросс-поляризацией или купольной подсветкой."
+            "Для радиаторов, конвекторов и котлов утверждены обязательные этапы: 01.03.2027 — регистрация участников, 01.06.2027 — обязательная маркировка DataMatrix производителями/импортёрами, до 31.08.2027 — маркировка импорта, купленного до 01.06.2027, по 30.11.2027 — продажа немаркированных остатков, 01.12.2027 — обязательный ЭДО с поэкземплярным УПД (требует агрегации паллетов в КИТУ длиной 18–74 знака / SSCC-18), до 29.02.2028 — крайний срок маркировки остатков, 01.03.2028 — вывод из оборота через ККТ. Запрещено печатать КИЗ на прозрачной обёрточной плёнке. Поскольку плёнка оп. 4 «съедает» 0,5–1,0 грейда за счёт бликов и преломления, печать на оп. 3 настраивают на класс A/B (3,0–4,0), чтобы после оп. 4 оставался допустимый класс не ниже C (1,5) по ГОСТ ISO/IEC 15415-2026; камеры верификации оснащают кросс-поляризацией или купольной подсветкой."
           ),
           RULES(
             [
@@ -1357,12 +1381,12 @@ const PARTS=[
               ],
               [
                 "Межслойные прокладки и зазоры",
-                "антискользящие прокладки между слоями (ПВД скользит по ПВД), ориентация этикеток наружу паллета, отсутствие свеса (overhang)",
+                "антискользящие прокладки (interfalda) между слоями (ПВД скользит по ПВД), рецепты укладки (например, в ПО HRPallet), ориентация этикеток наружу паллета, отсутствие свеса (overhang)",
                 "прокладки уложены ровно, свеса за край поддона нет, этикетки видны для скана"
               ],
               [
-                "Поддон (ГОСТ 33757 / EPAL)",
-                "тип, динамическая грузоподъёмность, ориентация под паттерн, термообработка ISPM-15 (экспорт)",
+                "Поддон (ГОСТ 33757-2016 / EPAL EUR-1)",
+                "тип, динамическая грузоподъёмность (1000–1250 кг для стандартного поддона ГОСТ 33757-2016 при распределении ≥ 85 % площади, до 1500 кг для усиленного / EPAL EUR-1; масса ≤ 40 кг), ориентация под паттерн, термообработка ISPM-15 (экспорт)",
                 "нет торчащих гвоздей (пробивают нижний слой!), сломанных досок и перекоса"
               ]
             ]
@@ -1407,7 +1431,7 @@ const PARTS=[
               ],
               [
                 "Сварка трением или замок",
-                "эффективность сварного шва: 75–85 % прочности полотна для ПП и 80–90 % для ПЭТ — расчёт запаса ведут по шву",
+                "эффективность сварного шва: 75–85 % прочности полотна для ПП и 80–90 % для ПЭТ — расчёт запаса ведут по шву (в автоматических головках Cyklop уровня CFH-1 применяется интервальное натяжение до 5500 Н и сварка трением 1,5–2,0 с — точное окно по паспорту машины)",
                 "недовыдержка охлаждения или грязь в узле сварки → раскрытие шва при натяжении или в пути; перегрев → истончение"
               ]
             ]
@@ -1442,7 +1466,7 @@ const PARTS=[
           RULES(
             [
               "Престретч экономит плёнку только при целом полотне: рваная плёнка на роликах — замена рулона и проверка роликов/краёв груза, а не «ещё оборот».",
-              "Последовательность операции 6 («лента → стретч» защищает ленту от зацепов, «стретч → лента» сильнее прижимает верхний слой) фиксируется в техкарте Cyklop и не меняется произвольно."
+              "Последовательность операции 6 («лента → стретч» защищает ленту от зацепов, как в комплексах Cyklop TwinPack; «стретч → лента» сильнее прижимает верхний слой) и уставка моторизованной каретки престретча (в сериях CTT / CST с EcoStretch / GL 215 — до 300–400 % по паспорту узла) фиксируются в техкарте и не меняются произвольно."
             ]
           )
         ]
@@ -1859,7 +1883,7 @@ const PARTS=[
           CAL(
             "info",
             "Версия пособия",
-            "Packing·Rad, версия 1.3 от 17 декабря 2026 года. Числовые модели виджетов — учебные: рукав и тоннель, EAN-13/SSCC-18 (алгоритм GS1 — точный), слой паллета, напряжение ленты, расход стретча и такт линии. Границы монитора — иллюстрация техкарты учебного кейса."
+            "Packing·Rad, версия 1.4 от 21 декабря 2026 года. Числовые модели виджетов — учебные: рукав и тоннель, EAN-13/SSCC-18 (алгоритм GS1 — точный), слой паллета, напряжение ленты, расход стретча и такт линии. Границы монитора — иллюстрация техкарты учебного кейса."
           ),
           TB(
             ["Вопрос к уточнению по паспортам", "Что внести в техкарту", "Откуда брать"],
@@ -1906,23 +1930,27 @@ const PARTS=[
             [
               [
                 "ГОСТ 31311-2022 «Приборы отопительные» (пп. 5.18–5.19)",
-                "маркировка секций (товарный знак + 2 цифры года), обязательные поля потребительской упаковки (тепловой поток Вт, брутто, изготовитель, адрес, страна), комплектность и паспорт на государственном языке"
+                "маркировка секций (товарный знак + 2 цифры года), обязательные поля потребительской упаковки (тепловой поток Вт, брутто, изготовитель, адрес, страна), комплектность и паспорт на гос. языке (п. 5.18.6 допускает сокращённый талон со ссылкой на сайт), упаковка в кассеты ГОСТ 26598 / картон ГОСТ 7933, 9421 / Крайний Север ГОСТ 15846"
+              ],
+              [
+                "ГОСТ 25951-83 «Плёнка полиэтиленовая термоусадочная»",
+                "марки У/О (30–100 мкм, усадка до 50–60 % — штучная и бандерольная), Т (70–100 мкм) и П (80–200 мкм, усадка 30–40 % / 20–25 % — паллетная), допуск по толщине ±15–20 %"
               ],
               [
                 "ПП РФ от 30.11.2026 № 1630 (Честный знак)",
-                "обязательная маркировка радиаторов, конвекторов и котлов: 01.03.2027 регистрация, 01.06.2027 маркировка DataMatrix, 01.12.2027 ЭДО с поэкземплярным УПД и агрегацией, 01.03.2028 ККТ"
+                "обязательная маркировка радиаторов, конвекторов и котлов: 01.03.2027 регистрация, 01.06.2027 маркировка DataMatrix (6-значный AI 21 + AI 93 или AI 91/92, модуль ≥ 0,255 мм), 31.08.2027 импорт в пути, 30.11.2027 продажа остатков, 01.12.2027 ЭДО с поэкземплярным УПД и агрегацией, 29.02.2028 маркировка остатков, 01.03.2028 ККТ"
               ],
               [
                 "ГОСТ ISO/IEC 16022-2025 и ГОСТ ISO/IEC 15415-2026",
-                "формат GS1 DataMatrix и верификация качества печати не ниже класса C (1,5); для чтения сквозь плёнку оп. 4 требуется запас класса A/B (3,0–4,0) до тоннеля"
+                "формат GS1 DataMatrix (введён с 01.10.2026) и верификация качества печати не ниже класса C (1,5) (введён с 01.01.2027); для чтения сквозь плёнку оп. 4 требуется запас класса A/B (3,0–4,0) до тоннеля"
               ],
               [
                 "GS1 (EAN-13 / GTIN-14 / GS1-128 / SSCC-18)",
-                "алгоритм контрольной цифры Mod-10; логистическая этикетка паллета AI (00) SSCC-18 + AI (02) GTIN-14 + AI (37) количество"
+                "алгоритм контрольной цифры Mod-10; логистическая этикетка паллета AI (00) SSCC-18 + AI (02) GTIN-14 + AI (37) количество; КИТУ длиной 18–74 знака"
               ],
               [
-                "ГОСТ 14192, ГОСТ 24597, ГОСТ 21650 и ГОСТ 33757",
-                "транспортная маркировка и манипуляционные знаки, формирование транспортных пакетов и требования к деревянным поддонам (включая ISPM-15 для экспорта)"
+                "ГОСТ 14192, ГОСТ 24597, ГОСТ 21650 и ГОСТ 33757-2016",
+                "транспортная маркировка и манипуляционные знаки, формирование транспортных пакетов и деревянные поддоны (1200 × 800 мм: стандарт 1000–1250 кг, усиленный / EPAL EUR-1 — 1500 кг, масса ≤ 40 кг, ISPM-15 для экспорта)"
               ],
               [
                 "EUMOS 40509 и ГОСТ Р ИСО 10218-2",
@@ -2198,11 +2226,11 @@ root.innerHTML=`<div class="tabs" id="eaTabs" role="tablist" style="margin-botto
 <div id="eaPaneEan"${tab!=="ean"?" hidden":""}><div class="w-grid">${field("12 цифр (расчёт) или 13 цифр (проверка)","12–13 цифр",`type="text" inputmode="numeric" maxlength="17" id="eaCode" value="${av("eaCode","460123456789")}"`)}</div>
 <div class="w-outs">${out("eaSum","Сумма по алгоритму GS1","")}${out("eaCheck","Контрольная цифра","")}${out("eaFull","Полный код EAN-13","")}<div class="w-out"><div class="l">Проверка</div><div style="margin-top:7px" id="eaB">—</div></div></div>
 <div id="eaBarWrap" class="bc-box" hidden></div></div>
-<div id="eaPaneDm"${tab!=="dm"?" hidden":""}><div class="w-grid">${field("Строка скана DataMatrix (используйте <GS> или ASCII 29)","GS1",`type="text" id="dmInput" value="${av("dmInput","0104601234567893215A1B2C3D<GS>91EE06<GS>92dGVzdGNyeXB0bw==")}"`)}</div>
-<div class="w-outs">${out("dmGtin","AI (01) GTIN-14","")}${out("dmSer","AI (21) Серийный","")}${out("dmTail","AI (91/92/93) Крипто","")}<div class="w-out"><div class="l">Разбор структуры ЧЗ</div><div style="margin-top:7px" id="dmB">—</div></div></div></div>
+<div id="eaPaneDm"${tab!=="dm"?" hidden":""}><div class="preset-bar"><span class="plab">Пресет ЧЗ (радиаторы):</span><button type="button" class="mini-btn" data-dmpre="93">Короткий · AI (93)</button><button type="button" class="mini-btn" data-dmpre="9192">Полный · AI (91/92)</button></div><div class="w-grid">${field("Строка скана DataMatrix (используйте <GS> или ASCII 29)","GS1",`type="text" id="dmInput" value="${av("dmInput","0104601234567893215A1B2C<GS>93dGVz")}"`)}</div>
+<div class="w-outs">${out("dmGtin","AI (01) GTIN-14","")}${out("dmSer","AI (21) Серийный","")}${out("dmTail","AI (93 / 91–92) Крипто","")}<div class="w-out"><div class="l">Разбор структуры ЧЗ</div><div style="margin-top:7px" id="dmB">—</div></div></div></div>
 <div id="eaPaneSscc"${tab!=="sscc"?" hidden":""}><div class="w-grid">${field("17 цифр (расчёт) или 18 цифр (проверка) SSCC","17–18 цифр",`type="text" inputmode="numeric" maxlength="22" id="ssInput" value="${av("ssInput","04601234500000001")}"`)}</div>
 <div class="w-outs">${out("ssCheck","Контрольная цифра","")}${out("ssFull","Полный SSCC-18","")}${out("ssGs1","Строка GS1-128","")}<div class="w-out"><div class="l">Проверка SSCC</div><div style="margin-top:7px" id="ssB">—</div></div></div></div>
-<div class="w-note">Алгоритм GS1 Mod-10 одинаков для EAN-13, GTIN-14 и SSCC-18. Вкладка DataMatrix проверяет структуру КИЗ (01)(21)&lt;GS&gt;(91/92/93) и наличие разделителя GS (ASCII 29); вкладка SSCC-18 формирует паллетный идентификатор AI (00) для агрегации.</div>`;
+<div class="w-note">Алгоритм GS1 Mod-10 одинаков для EAN-13, GTIN-14 и SSCC-18. Вкладка DataMatrix проверяет структуру КИЗ для отопительных приборов (01)14 цифр + (21)6 знаков (1-й — код страны ЕАЭС, напр. 5 для РФ) + &lt;GS&gt; + (93)4 знака либо (91)4 + &lt;GS&gt; + (92)44; вкладка SSCC-18 формирует паллетный идентификатор AI (00) для агрегации.</div>`;
 const showTab=k=>{tab=k;WS.eaTab=k;$$("[data-eatab]",root).forEach(b=>{const on=b.dataset.eatab===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));});$("#eaPaneEan",root).hidden=k!=="ean";$("#eaPaneDm",root).hidden=k!=="dm";$("#eaPaneSscc",root).hidden=k!=="sscc";};
 $$("[data-eatab]",root).forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.eatab)));
 const calcEan=()=>{const raw=($("#eaCode",root).value||"").trim();WS.eaCode=raw;const code=raw.replace(/[\s-]+/g,"");const bw=$("#eaBarWrap",root);
@@ -2215,14 +2243,20 @@ else{$("#eaB",root).innerHTML=`<span class="badge b-good">код полный: $
 const calcDm=()=>{const raw=($("#dmInput",root).value||"").trim();WS.dmInput=raw;
 const normDm=raw.replace(/<GS>|\\x1d|\u001d/gi,"\x1d").replace(/^\(01\)/,"01").replace(/\(21\)/,"21").replace(/\(91\)/,"\x1d91").replace(/\(92\)/,"\x1d92").replace(/\(93\)/,"\x1d93");
 const m=normDm.match(/^01(\d{14})21([^\x1d]+)(?:\x1d(.*))?$/);
-if(!m){["dmGtin","dmSer","dmTail"].forEach(id=>setOut(root,id,"—"));$("#dmB",root).innerHTML=`<span class="badge b-warn">не распознан формат 01(14 цифр)21(серийный)&lt;GS&gt;91/92</span>`;return;}
+if(!m){["dmGtin","dmSer","dmTail"].forEach(id=>setOut(root,id,"—"));$("#dmB",root).innerHTML=`<span class="badge b-warn">не распознан формат 01(14 цифр)21(серийный)&lt;GS&gt;93 или 91/92</span>`;return;}
 const gtin=m[1],ser=m[2],rest=m[3]||"",hasGs=normDm.includes("\x1d");
 const gOk=gs1Chk(gtin.slice(0,13)).chk===+gtin[13];
 const parts=rest?rest.split("\x1d").filter(Boolean):[];
-setOut(root,"dmGtin",gtin,"");setOut(root,"dmSer",ser,"");setOut(root,"dmTail",parts.length?parts.map(p=>`(${p.slice(0,2)})${p.slice(2,8)}${p.length>8?"…":""}`).join(" "):"нет","");
+const p93=parts.find(p=>p.startsWith("93")),p91=parts.find(p=>p.startsWith("91")),p92=parts.find(p=>p.startsWith("92"));
+const scheme=p93?`AI 93 (${p93.length-2} зн.)`:(p91&&p92?`AI 91/92 (${p91.length-2}+${p92.length-2} зн.)`:`${parts.length} криптополей`);
+const serNote=ser.length===6?` · ЕАЭС «${ser[0]}»`:"";
+setOut(root,"dmGtin",gtin,"");setOut(root,"dmSer",`${ser} (${ser.length} зн.)`,"");setOut(root,"dmTail",parts.length?parts.map(p=>`(${p.slice(0,2)})${p.slice(2,8)}${p.length>8?"…":""}`).join(" "):"нет","");
 if(!gOk)$("#dmB",root).innerHTML=`<span class="badge b-bad">ошибка контрольной цифры GTIN-14</span>`;
 else if(!hasGs)$("#dmB",root).innerHTML=`<span class="badge b-bad">нет разделителя GS (ASCII 29) · ГИС МТ отклонит код</span>`;
-else $("#dmB",root).innerHTML=`<span class="badge b-good">структура GS1 DataMatrix корректна (${parts.length} криптополей)</span>`;};
+else if(!parts.length)$("#dmB",root).innerHTML=`<span class="badge b-warn">нет криптохвоста AI (93) или AI (91/92)</span>`;
+else $("#dmB",root).innerHTML=`<span class="badge b-good">структура GS1 DataMatrix корректна (${scheme}${serNote})</span>`;};
+const DM_PRE={"93":"0104601234567893215A1B2C<GS>93dGVz","9192":"0104601234567893215A1B2C<GS>91EE06<GS>92dGVzdGNyeXB0b3RhaWwxMjM0NTY3ODkwMTIzNDU2Nzg="};
+$$("[data-dmpre]",root).forEach(b=>b.addEventListener("click",()=>{$("#dmInput",root).value=DM_PRE[b.dataset.dmpre];calcDm();}));
 const calcSscc=()=>{const raw=($("#ssInput",root).value||"").trim();WS.ssInput=raw;const code=raw.replace(/[\s()-]+/g,"").replace(/^00(?=\d{17,18}$)/,"");
 if(!/^\d{17,18}$/.test(code)){["ssCheck","ssFull","ssGs1"].forEach(id=>setOut(root,id,"—"));$("#ssB",root).innerHTML=`<span class="badge b-warn">нужно 17 цифр (расчёт) или 18 цифр (проверка)</span>`;return;}
 const base=code.slice(0,17),{chk}=gs1Chk(base),full=base+chk;
@@ -2235,32 +2269,32 @@ palletcalc(root){
 const PRE=[["Кейс 500/10",780,580,120,14,9],["350/8",660,440,120,11,8],["500/12",980,580,120,17,8],["Панельный",1020,520,130,28,6]];
 root.innerHTML=`<div class="preset-bar"><span class="plab">Упакованный радиатор:</span>${PRE.map((p,i)=>`<button type="button" class="mini-btn" data-ppre="${i}">${p[0]}</button>`).join("")}</div>
 <div class="w-grid">${field("Длина штучной упаковки","мм",`type="number" id="plL" step="10" min="100" max="3000" value="${av("plL",780)}"`)}${field("Ширина штучной упаковки","мм",`type="number" id="plB" step="10" min="100" max="3000" value="${av("plB",580)}"`)}${field("Толщина слоя (высота штуки)","мм",`type="number" id="plH" step="5" min="20" max="1000" value="${av("plH",120)}"`)}${field("Зазор между штуками","мм",`type="number" id="plGap" step="5" min="0" max="100" value="${av("plGap",0)}"`)}${field("Масса одной штуки","кг",`type="number" id="plM" step="0.1" min="0.1" max="200" value="${av("plM",14)}"`)}${field("Слоёв на паллете","",`type="number" id="plLayers" step="1" min="1" max="30" value="${av("plLayers",9)}"`)}${field("Тара поддона","кг",`type="number" id="plTare" step="1" min="5" max="80" value="${av("plTare",25)}"`)}${field("Высота поддона","мм",`type="number" id="plPalH" step="1" min="80" max="220" value="${av("plPalH",144)}"`)}
-<div class="field"><label>Размер поддона · <span class="unit">мм</span></label><select id="plPallet"><option value="1200x800" ${sv("plPallet","1200x800")==="1200x800"?"selected":""}>1200 × 800</option><option value="1200x1000" ${sv("plPallet","1200x800")==="1200x1000"?"selected":""}>1200 × 1000</option></select></div></div>
+<div class="field"><label>Тип и размер поддона · <span class="unit">мм / кг</span></label><select id="plPallet"><option value="1200x800|1500" ${["1200x800","1200x800|1500"].includes(sv("plPallet","1200x800|1500"))?"selected":""}>1200 × 800 · EPAL EUR-1 (≤1500 кг)</option><option value="1200x800|1250" ${sv("plPallet","1200x800|1500")==="1200x800|1250"?"selected":""}>1200 × 800 · ГОСТ 33757-2016 (≤1250 кг)</option><option value="1200x1000|1500" ${["1200x1000","1200x1000|1500"].includes(sv("plPallet","1200x800|1500"))?"selected":""}>1200 × 1000 · финский (≤1500 кг)</option></select></div></div>
 <div class="w-outs">${out("plLayer","Штук в слое","")}${out("plTotal","Штук на паллете","")}${out("plHeight","Высота с поддоном","мм")}${out("plGross","Масса брутто","кг")}<div class="w-out"><div class="l">Модель укладки</div><div style="margin-top:7px" id="plVerdict">—</div></div></div>
 <div class="w-svgbox" id="plSvg"></div>
-<div class="w-note">Модель укладки без свеса за край поддона с учётом зазора между штуками. На схеме показан выбранный вариант слоя сверху в масштабе и профиль высоты стопки относительно ориентира 1800 мм / 1500 кг (EPAL).</div>`;
-const draw=(PL,PW,ul,ub,nx,ny,gap,lays,totH,gross)=>{
+<div class="w-note">Модель укладки без свеса за край поддона с учётом зазора между штуками. На схеме показан выбранный вариант слоя сверху в масштабе и профиль высоты стопки относительно лимита 1800 мм и грузоподъёмности выбранного поддона (1250 кг для стандарта ГОСТ 33757-2016 или 1500 кг для усиленного EPAL EUR-1).</div>`;
+const draw=(PL,PW,ul,ub,nx,ny,gap,lays,totH,gross,maxKg)=>{
 const sc=240/PL,pw=PL*sc,ph=PW*sc,ox=20,oy=26;
 let b=`<text x="${ox}" y="16" class="tD ts">Поддон ${PL}×${PW} мм (вид сверху)</text>`;
 b+=`<rect x="${ox}" y="${oy}" width="${pw}" height="${ph}" rx="4" class="fS2 sL"/>`;
 if(nx*ny>0){const usedX=nx*ul+(nx-1)*gap,usedY=ny*ub+(ny-1)*gap,mx=(PL-usedX)/2,my=(PW-usedY)/2;
 for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++){const rx=ox+(mx+ix*(ul+gap))*sc,ry=oy+(my+iy*(ub+gap))*sc;b+=`<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${(ul*sc).toFixed(1)}" height="${(ub*sc).toFixed(1)}" rx="3" class="fS sL"/>`;}}
 const sx=320,maxH=2000,barH=140,curH=Math.min(barH,totH/maxH*barH),limY=oy+barH-(1800/maxH*barH);
-b+=`<text x="${sx}" y="16" class="tD ts">Профиль стопки (${lays} сл. · ${totH} мм · ${gross} кг)</text>`;
+b+=`<text x="${sx}" y="16" class="tD ts">Профиль (${lays} сл. · ${totH} мм · ${gross}/${maxKg} кг)</text>`;
 b+=`<line x1="${sx}" y1="${limY.toFixed(1)}" x2="${sx+150}" y2="${limY.toFixed(1)}" class="wn" stroke-dasharray="4 3"/><text x="${sx+154}" y="${(limY+3).toFixed(1)}" class="tW ts">1800 мм</text>`;
-b+=`<rect x="${sx+35}" y="${(oy+barH-curH).toFixed(1)}" width="80" height="${curH.toFixed(1)}" rx="4" class="${totH>1800||gross>1500?"fD":"fS2 sL"}"/>`;
+b+=`<rect x="${sx+35}" y="${(oy+barH-curH).toFixed(1)}" width="80" height="${curH.toFixed(1)}" rx="4" class="${totH>1800||gross>maxKg?"fD":"fS2 sL"}"/>`;
 b+=`<rect x="${sx+25}" y="${oy+barH}" width="100" height="10" rx="2" class="fW" fill-opacity=".45" stroke="var(--warn)"/>`;
 return`<svg class="fig" viewBox="0 0 540 206" aria-hidden="true">${b}</svg>`;};
 const calc=()=>{const l=parseFloat($("#plL",root).value),b=parseFloat($("#plB",root).value),h=parseFloat($("#plH",root).value),gap=parseFloat($("#plGap",root).value),m=parseFloat($("#plM",root).value),lay=parseFloat($("#plLayers",root).value),tare=parseFloat($("#plTare",root).value),ph=parseFloat($("#plPalH",root).value),pal=$("#plPallet",root).value;setWS({plL:l,plB:b,plH:h,plGap:gap,plM:m,plLayers:lay,plTare:tare,plPalH:ph,plPallet:pal});
 if(!(l>0&&b>0&&h>0&&gap>=0&&m>0&&lay>=1&&tare>=0&&ph>0)){$("#plVerdict",root).innerHTML=`<span class="badge b-warn">проверьте габариты, массу и число слоёв</span>`;["plLayer","plTotal","plHeight","plGross"].forEach(id=>setOut(root,id,"—"));$("#plSvg",root).innerHTML="";return;}
-const[PL,PW]=pal.split("x").map(Number),lays=Math.floor(lay);
+const[dims,limS]=pal.split("|"),[PL,PW]=dims.split("x").map(Number),maxKg=limS?Number(limS):1500,lays=Math.floor(lay);
 const nx1=Math.floor((PL+gap)/(l+gap)),ny1=Math.floor((PW+gap)/(b+gap)),n1=nx1*ny1;
 const nx2=Math.floor((PL+gap)/(b+gap)),ny2=Math.floor((PW+gap)/(l+gap)),n2=nx2*ny2;
 const rot=n2>n1,per=rot?n2:n1,tot=per*lays,totH=lays*h+ph,gross=tot*m+tare;
 setOut(root,"plLayer",per>0?fmt(per,0):"0","шт");setOut(root,"plTotal",fmt(tot,0),"шт");setOut(root,"plHeight",fmt(totH,0),"мм");setOut(root,"plGross",fmt(gross,0),"кг");
-let vd;if(per<=0)vd=["b-bad","штука не укладывается на поддон без свеса"];else if(gross>1500)vd=["b-bad","превышена нагрузка поддона (>1500 кг)"];else if(totH>1800)vd=["b-warn",`вариант ${rot?"повёрнутый":"прямой"} · высота >1800 мм, проверить устойчивость`];else vd=["b-good",`вариант ${rot?"повёрнутый":"прямой"} · ${per} шт в слое, без свеса`];
+let vd;if(per<=0)vd=["b-bad","штука не укладывается на поддон без свеса"];else if(gross>maxKg)vd=["b-bad",`превышена нагрузка поддона (>${maxKg} кг)`];else if(totH>1800)vd=["b-warn",`вариант ${rot?"повёрнутый":"прямой"} · высота >1800 мм, проверить устойчивость`];else vd=["b-good",`вариант ${rot?"повёрнутый":"прямой"} · ${per} шт в слое, без свеса`];
 $("#plVerdict",root).innerHTML=`<span class="badge ${vd[0]}">${vd[1]}</span>`;
-$("#plSvg",root).innerHTML=draw(PL,PW,rot?b:l,rot?l:b,rot?nx2:nx1,rot?ny2:ny1,gap,lays,totH,Math.round(gross));};
+$("#plSvg",root).innerHTML=draw(PL,PW,rot?b:l,rot?l:b,rot?nx2:nx1,rot?ny2:ny1,gap,lays,totH,Math.round(gross),maxKg);};
 $$("[data-ppre]",root).forEach(b=>b.addEventListener("click",()=>{const p=PRE[+b.dataset.ppre];$("#plL",root).value=p[1];$("#plB",root).value=p[2];$("#plH",root).value=p[3];$("#plM",root).value=p[4];$("#plLayers",root).value=p[5];calc();}));
 $$("input,select",root).forEach(i=>{i.addEventListener("input",calc);i.addEventListener("change",calc);});calc();},
 strapcalc(root){
@@ -2489,7 +2523,7 @@ $("#sideNav").innerHTML=part.nav.map(([g,items])=>`<div class="sgroup">${g}</div
 let h=buildPartHTML(pid,false);
 const prev=pid>1?PARTS[pid-2]:null,next=pid<4?PARTS[pid]:null;
 h+=`<div class="pager rv">${prev?`<a data-go="${prev.id}|" href="#p${prev.id}"><div class="dir">← Часть ${prev.id}</div><div class="pt">${prev.title}</div></a>`:"<span></span>"}${next?`<a class="next" data-go="${next.id}|" href="#p${next.id}"><div class="dir">Часть ${next.id} →</div><div class="pt">${next.title}</div></a>`:`<a class="next" data-go="1|" href="#p1"><div class="dir">К началу пособия →</div><div class="pt">Часть 1 · ${PARTS[0].title}</div></a>`}</div>`;
-h+=`<div class="colophon"><b>Packing·Rad — единое учебное пособие по упаковке радиаторов.</b> Версия 1.3 от 17 декабря 2026 года. Четыре части вместе покрывают безопасность и модули 0–17: от поштучной термоусадки, картонных сегментов и маркировки с Честным знаком до паллетизирования, стреппинга, стретч-обмотки и листа-накладной на паллет. Все диапазоны — стартовые инженерные ориентиры: режим конкретного изделия подтверждают техкартой упаковки, паспортами линий Meccanica Moderna, Casarini Robotica и Cyklop, паспортами плёнки, картона, ленты и этикетки и первой пробной упаковкой.<div class="w-actions" style="margin-top:10px"><button type="button" class="mini-btn" id="printAllBtn">Печать всего пособия (ч. 1–4)</button><button type="button" class="mini-btn" id="wsReset">Сбросить сохранённые значения виджетов</button></div></div>`;
+h+=`<div class="colophon"><b>Packing·Rad — единое учебное пособие по упаковке радиаторов.</b> Версия 1.4 от 21 декабря 2026 года. Четыре части вместе покрывают безопасность и модули 0–17: от поштучной термоусадки, картонных сегментов и маркировки с Честным знаком до паллетизирования, стреппинга, стретч-обмотки и листа-накладной на паллет. Все диапазоны — стартовые инженерные ориентиры: режим конкретного изделия подтверждают техкартой упаковки, паспортами линий Meccanica Moderna, Casarini Robotica и Cyklop, паспортами плёнки, картона, ленты и этикетки и первой пробной упаковкой.<div class="w-actions" style="margin-top:10px"><button type="button" class="mini-btn" id="printAllBtn">Печать всего пособия (ч. 1–4)</button><button type="button" class="mini-btn" id="wsReset">Сбросить сохранённые значения виджетов</button></div></div>`;
 $("#main").innerHTML=h;
 $$("[data-widget]").forEach(el=>{const fn=WIDGETS[el.dataset.widget];if(fn)fn($(".w-body",el));});
 let labN=0;$$(".field").forEach(f=>{const l=f.querySelector("label"),i=f.querySelector("input,select");if(l&&i&&!l.htmlFor){if(!i.id)i.id="lab"+(++labN);l.htmlFor=i.id;}});

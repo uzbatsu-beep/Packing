@@ -95,8 +95,8 @@ if (X) {
     t(`xref p${pid}-${a}`, anchorsByPart[pid]?.has(a), "");
   }
 
-  // engineering & regulatory anchors (P1)
-  for (const key of ["1630", "15415", "31311-2022", "EUMOS 40509", "SSCC-18", "LOTO", "термотрансфер"]) {
+  // engineering & regulatory anchors (P1 + v1.4)
+  for (const key of ["1630", "15415", "31311-2022", "25951-83", "33757-2016", "EUMOS 40509", "SSCC-18", "LOTO", "термотрансфер", "Cravatta", "HRPallet", "CFH-1", "EcoStretch", "31.08.2027", "29.02.2028", "1250 кг"]) {
     t(`standard/physics present: ${key}`, html.includes(key));
   }
 
@@ -206,8 +206,8 @@ if (X) {
 }
 
 // version consistency & P2 shells
-const vcount = [...html.matchAll(/1\.3 от 17 декабря 2026/g)].length;
-t("version 1.3 present x2+", vcount >= 2, String(vcount));
+const vcount = [...html.matchAll(/1\.4 от 21 декабря 2026/g)].length;
+t("version 1.4 present x2+", vcount >= 2, String(vcount));
 t("quiz modal and printAllBtn present", html.includes('id="quizModal"') && html.includes('id="printAllBtn"'));
 t("no powder keys left", !/pc-|PowderCoat/.test(html));
 t("no hpdc keys left", !/hpdc-/.test(html));
