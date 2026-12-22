@@ -269,9 +269,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .cbox{flex-shrink:0;width:19px;height:19px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font:700 11px var(--txt);color:transparent;transition:.18s;margin-top:1px}
 .check-item input:checked + .cbox{background:linear-gradient(120deg,var(--acc),var(--acc2));border-color:transparent;color:#0a0d12}
 .check-item input:checked ~ .ctext{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--line2)}
-.check-progress{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.check-progress .bar{flex:1;height:8px;background:var(--s3);border-radius:5px;overflow:hidden}
+.check-progress{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:16px}
+.check-progress .bar{flex:1 1 80px;height:8px;background:var(--s3);border-radius:5px;overflow:hidden}
 .check-progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s;border-radius:5px}
+.check-progress .mini-btn{flex:0 0 auto}
 .check-progress .cnt{font:700 12px var(--mono);color:var(--acc);white-space:nowrap}
 .zonebar{position:relative;display:flex;height:26px;border-radius:8px;overflow:visible;margin:18px 0 6px;border:1px solid var(--line)}
 .zonebar .seg{height:100%}
@@ -2285,7 +2286,9 @@ b+=`<text x="${sx}" y="16" class="tD ts">Профиль (${lays} сл. · ${totH
 b+=`<line x1="${sx}" y1="${limY.toFixed(1)}" x2="${sx+150}" y2="${limY.toFixed(1)}" class="wn" stroke-dasharray="4 3"/><text x="${sx+154}" y="${(limY+3).toFixed(1)}" class="tW ts">1800 мм</text>`;
 b+=`<rect x="${sx+35}" y="${(oy+barH-curH).toFixed(1)}" width="80" height="${curH.toFixed(1)}" rx="4" class="${totH>1800||gross>maxKg?"fD":"fS2 sL"}"/>`;
 b+=`<rect x="${sx+25}" y="${oy+barH}" width="100" height="10" rx="2" class="fW" fill-opacity=".45" stroke="var(--warn)"/>`;
-return`<svg class="fig" viewBox="0 0 540 206" aria-hidden="true">${b}</svg>`;};
+// Preserve the shared physical scale, extending the frame for deeper pallets.
+const viewH=Math.max(206,oy+ph+16);
+return`<svg class="fig" viewBox="0 0 540 ${viewH}" aria-hidden="true">${b}</svg>`;};
 const calc=()=>{const l=parseFloat($("#plL",root).value),b=parseFloat($("#plB",root).value),h=parseFloat($("#plH",root).value),gap=parseFloat($("#plGap",root).value),m=parseFloat($("#plM",root).value),lay=parseFloat($("#plLayers",root).value),tare=parseFloat($("#plTare",root).value),ph=parseFloat($("#plPalH",root).value),pal=$("#plPallet",root).value;setWS({plL:l,plB:b,plH:h,plGap:gap,plM:m,plLayers:lay,plTare:tare,plPalH:ph,plPallet:pal});
 if(!(l>0&&b>0&&h>0&&gap>=0&&m>0&&lay>=1&&tare>=0&&ph>0)){$("#plVerdict",root).innerHTML=`<span class="badge b-warn">проверьте габариты, массу и число слоёв</span>`;["plLayer","plTotal","plHeight","plGross"].forEach(id=>setOut(root,id,"—"));$("#plSvg",root).innerHTML="";return;}
 const[dims,limS]=pal.split("|"),[PL,PW]=dims.split("x").map(Number),maxKg=limS?Number(limS):1500,lays=Math.floor(lay);
