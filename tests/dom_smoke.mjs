@@ -98,6 +98,33 @@ await goPart(3);
 t("palletcalc layer 2 / total 18", (document.querySelector("#plLayer")?.textContent || "").includes("2") && (document.querySelector("#plTotal")?.textContent || "").includes("18"), document.querySelector("#plLayer")?.textContent + "/" + document.querySelector("#plTotal")?.textContent);
 t("palletcalc height 1224 / gross 277", (document.querySelector("#plHeight")?.textContent || "").includes("1224") && (document.querySelector("#plGross")?.textContent || "").includes("277"), document.querySelector("#plHeight")?.textContent + "/" + document.querySelector("#plGross")?.textContent);
 t("palletcalc renders live SVG preview", !!document.querySelector("#plSvg svg"));
+// PK-M10-PRODUCT: keep the computed layer and all top-view geometry in frame.
+{
+  const cases = [
+    [2, "1200x1000|1500", 2],
+    [2, "1200x800|1500", 1],
+    [1, "1200x1000|1500", 2],
+    [1, "1200x800|1500", 2]
+  ];
+  for (const [preset, pallet, count] of cases) {
+    document.querySelector(`[data-ppre="${preset}"]`).click();
+    setv("#plPallet", pallet);
+    const svg = document.querySelector("#plSvg svg");
+    const [x,y,w,h] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    const rects = [...svg.querySelectorAll("rect")].slice(0, count+1);
+    const inside = rects.every(r =>
+      +r.getAttribute("x") >= x+1 && +r.getAttribute("y") >= y+1 &&
+      +r.getAttribute("x")+ +r.getAttribute("width") <= x+w-1 &&
+      +r.getAttribute("y")+ +r.getAttribute("height") <= y+h-1);
+    t(`pallet ${preset} / ${pallet}: ${count} products and frame fit`,
+      parseInt(document.querySelector("#plLayer").textContent,10) === count &&
+      svg.querySelectorAll("rect.fS").length === count && inside &&
+      document.querySelector("#plVerdict").textContent.includes("без свеса"));
+  }
+  document.querySelector('[data-ppre="0"]').click();
+  setv("#plPallet","1200x800|1500");
+}
+
 setv("#plLayers", "9.5");
 t("palletcalc fractional layers keeps consistent height", (document.querySelector("#plHeight")?.textContent || "").includes("1224"), document.querySelector("#plHeight")?.textContent);
 setv("#plLayers", "9");
