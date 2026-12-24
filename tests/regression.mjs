@@ -224,5 +224,31 @@ t("plan current diagwiz 22/22", planCurrent.includes("(22/22)"));
 t("plan current glossary 55", planCurrent.includes("из 55"));
 t("plan current catalog limit 22", planCurrent.includes("Каталог дефектов (22)"));
 
+
+// ILL-04. Те же функции, которые вызывают рисунки и виджеты пособия.
+{
+  const start = main.indexOf("const ILL=(()=>{");
+  const end = main.indexOf("const FIGS={", start);
+  const ill = vm.runInNewContext(main.slice(start, end) + "\nILL");
+  const first = ill.stage(), second = ill.stage();
+  const ids = s => [...s.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const check = (condition, message) => t(message, condition);
+  check(!/NaN|undefined|Infinity/.test(first) && first.includes('role="img"'), "ILL-04 · роль и конечные координаты");
+  check(ids(first).length > 0 && ids(first).every(id => !ids(second).includes(id)), "ILL-04 · независимые SVG для урока и печати");
+
+  const codes = Array.from({length:18}, (_, i) => "K" + i);
+  check(ill.matchesLoad(codes, [...codes].reverse()), "PK09 · полный состав в другом порядке");
+  for (const sample of [null, [], codes.slice(1), [...codes.slice(1),codes[1]], [...codes.slice(1),"other"]]) {
+    check(!ill.matchesLoad(codes, sample), "PK09 · недостоверный состав удержан");
+  }
+  const calc = (shifts, masses=[1,1,1,1]) => ill.pkCalc({shifts, masses});
+  const shifted = [0,12,34,60];
+  check(calc([0,0,0,0]).x === 110 && calc(shifted).x === 136.5 &&
+    Math.abs(calc(shifted,[1,1,1,3]).x - 886/6) < 1e-8, "PK10 · сумма моментов и масса");
+  for (const x of [0,220]) check(calc(Array(4).fill(x-110)).status === "На границе опоры", "PK10 · граница " + x);
+  check(calc([110,110,110,110.001]).status === "За границей опоры", "PK10 · статус до округления");
+  for (const mass of ["","0","-1","1.0001","NaN"]) check(!calc(shifted,[1,1,1,mass]).ok, "PK10 · неверная масса " + mass);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
