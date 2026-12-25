@@ -248,6 +248,30 @@ t("plan current catalog limit 22", planCurrent.includes("Каталог дефе
   for (const x of [0,220]) check(calc(Array(4).fill(x-110)).status === "На границе опоры", "PK10 · граница " + x);
   check(calc([110,110,110,110.001]).status === "За границей опоры", "PK10 · статус до округления");
   for (const mass of ["","0","-1","1.0001","NaN"]) check(!calc(shifted,[1,1,1,mass]).ok, "PK10 · неверная масса " + mass);
+
+  // ILL-05.2. Все кадры проверяются теми же функциями, что и при перелистывании.
+  for (const [n,count] of [[3,6],[8,8]]) {
+    const prints = ill.printScene(n);
+    const frames = Array.from({length:count}, (_,i) => ill.sceneFrame(n,i));
+    const together = frames.join("") + prints;
+    check(frames.every(s => (s.match(/role="img"/g)||[]).length === 2) &&
+      !/NaN|undefined|Infinity/.test(together), "FIG " + n + " · две проекции в каждом кадре");
+    check(new Set(ids(together)).size === ids(together).length, "FIG " + n + " · независимые заливки");
+    check((prints.match(/class="iSheet"/g)||[]).length === 6 && prints.includes("<table>") &&
+      !prints.includes("<button"), "FIG " + n + " · печать без управления");
+  }
+  for (let i=0; i<6; i++) {
+    const frame = ill.sceneFrame(3,i);
+    check(frame.includes("А-01") && (frame.match(/data-mark="A-01"/g)||[]).length === (i>=2?2:0),
+      "PK03 · изделие и шов в двух видах, кадр " + (i+1));
+  }
+  check(ill.sceneRow(3,2).join("/") === "А-01/надет/есть/есть" &&
+    ill.sceneRow(3,3).join("/") === "А-01/надет/есть/нет", "PK03 · отделение после сварки");
+  check(ill.sceneRow(8,3).join("/") === "3/0/0/500", "PK08 · три оборота без подъёма");
+  check(ill.sceneRow(8,4)[2] === "125" && ill.sceneRow(8,5).join("/") === "3/1/250/250" &&
+    ill.sceneRow(8,7).join("/") === "3/2/500/250", "PK08 · подъём за половину, один и два оборота");
+  check(ill.filmStep(500,0) === 500 && ill.filmStep(500,50) === 250 && ill.filmStep(500,75) === 125,
+    "M12 · нулевой и частичный нахлёст");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
