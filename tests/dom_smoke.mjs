@@ -336,6 +336,41 @@ for (const [part,figs] of [[2,[3]],[3,[8]]]) {
 await goPart(2);
 t("ILL-05.2 · возврат в модуль", document.querySelector("#main .iProcess").dataset.index === "2");
 
+{
+// ILL-06. Выбор сохраняется после печати и перехода в другую часть.
+  const cutsByPart={"1": [2], "2": [4], "3": [7]};
+  const cutPart=async id=>{
+    document.querySelector(`[data-part-btn="${id}"]`).click();
+    await new Promise(resolve=>setTimeout(resolve,150));
+  };
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const f=document.querySelector(`#main .iCut[data-fig="${n}"]`);
+      const buttons=[...f.querySelectorAll('[data-cut]')];
+      const count=Math.max(1,buttons.length);
+      for(const b of buttons){
+        b.focus();
+        b.click();
+        t('ILL-06 · выбор '+n+' · '+b.textContent,document.activeElement===b &&
+          b.getAttribute('aria-pressed')==='true' && f.querySelector('.iSummary strong').textContent===b.textContent);
+      }
+      window.dispatchEvent(new window.Event("beforeprint"));
+      t('ILL-06 · печать '+n,f.querySelectorAll('.iPrint .iPair').length===count);
+      window.dispatchEvent(new window.Event("afterprint"));
+      t('ILL-06 · возврат '+n,!f.querySelector('.iPrint svg') &&
+        (!buttons.length || buttons[count-1].getAttribute('aria-pressed')==='true'));
+    }
+  }
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const options=document.querySelectorAll(`#main .iCut[data-fig="${n}"] [data-cut]`);
+      if(options.length)t('ILL-06 · выбор после перехода '+n,options[options.length-1].getAttribute('aria-pressed')==='true');
+    }
+  }
+}
+
 t("console clean", errors.length === 0, errors.join(" | "));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
