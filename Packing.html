@@ -556,6 +556,31 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iProcess .iPrint .tableFrame{margin-top:7px}
  .iProcess .iPrint table{min-width:0;font-variant-numeric:tabular-nums}
 }
+
+/* ILL-06 */
+.iFrame.iNew.iCut .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.iCut .iSection{min-width:0;background:var(--s1);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.iCut .iSection b{display:block;text-align:center;padding:7px 4px;font:700 1rem/1.35 var(--txt);color:var(--ink)}
+.iCut .iSection svg.ill{width:100%;height:auto;margin:auto}
+.iCut .iLive .seg{margin-top:0;margin-bottom:0}
+.iCut .seg button{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 6px);min-height:44px}
+.iCut .iNodes{columns:2;column-gap:2em;padding:0 6px 0 2.1em;margin:2px 0;font:400 .94rem/1.45 var(--txt);color:var(--body)}
+.iCut .iNodes li{break-inside:avoid}
+.iCut .iNodes li::marker{font-weight:bold;color:var(--accent)}
+@media screen and (max-width:670px){
+ .iFrame.iNew.iCut .iArt{grid-template-columns:minmax(0,1fr)}
+ .iCut .iNodes{columns:1}
+}
+@media print{
+ .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
+ .iCut .iPrint .iSection svg.ill{max-height:47mm}
+ .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
+ .iCut .iPrint .iArt{margin-bottom:4pt}
+ .iCut .iPrint .iSection{background:white}
+}
+
+
 </style>
 </head>
 <body data-part="1">
@@ -797,7 +822,7 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'PK'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=10;
-const captions={"10": "Проекция центра тяжести груза", "9": "Сверка кодов перед оформлением накладной"};
+const captions={"2": "Локализация повреждений", "4": "Картонные сегменты", "7": "Контур обвязки","10": "Проекция центра тяжести груза", "9": "Сверка кодов перед оформлением накладной"};
 const basis="M15 · x = Σ(mᵢ × xᵢ) / Σmᵢ. В исходной схеме маркер задан на отметке 226 при крае опоры 220. Центры четырёх равномерно загруженных слоёв находятся между 110 и 170. При равных массах получается 136,5.";
 const note="Измените массу или сдвиг одного слоя и проследите за положением маркера.";
 const stage=()=>pkDraw(st.PK10);
@@ -1034,6 +1059,104 @@ function sceneClick(ev){
  }
 }
 
+// ILL-06. Один набор геометрий и пояснений для экрана, печати и встроенных проверок.
+const cuts={},cutChoices={};
+const plane=(name,draw,h=226)=>({name,draw,h});
+const axis=(x,y,u,v)=>line(x,y,u,v,'dim',1.45,'14 4 3 4');
+const tag=(x,y,t,X,Y,c='accent')=>line(x,y,X,Y,c,1.8)+dot(X,Y,3.2,c)+badge(x,y,t,c,Math.max(32,14*String(t).length+12),30,20);
+const zone=(x,y,w,h,c='accent')=>rect(x,y,w,h,'none',c,2.4,2,'stroke-dasharray="6 3"');
+const mark=(x,y,c='bad')=>line(x-8,y-8,x+8,y+8,c,4)+line(x-8,y+8,x+8,y-8,c,4);
+const big=(x,y,t,c='ink')=>txt(x,y,t,c,21,1);
+function cutFrame(n,i=0,model){
+ const c=cuts[n],s=c.states[i];
+ return c.draw(i,model).map(({name,draw,h})=>'<div class="iSection"><b>'+esc(name)+'</b>'+
+  svg(324,h,s[0]+' · '+name+'. '+s[1],draw,false,code(n))+'</div>').join('');
+}
+function cutSummary(n,i){
+ const [title,seen,why,verify]=cuts[n].states[i];
+ return '<strong>'+esc(title)+'</strong><p><b>На схеме</b> · '+esc(seen)+'</p><p><b>'+ (cuts[n].diagnostic?'Гипотеза':'Как читать') +'</b> · '+esc(why)+'</p><p><b>Проверка</b> · '+esc(verify)+'</p>';
+}
+function cutBody(n,inside){
+ const c=cuts[n];
+ return '<p class="iQuestion">'+esc(c.question)+'</p><div class="iLive">'+
+  (c.states.length>1?'<div class="seg" role="group" aria-label="Сравнить варианты">'+c.states.map(([name],i)=>'<button type="button" data-cut="'+i+'" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>':'')+
+  inside+(c.legend||'')+'<div role="status" aria-atomic="true" class="iSummary">'+cutSummary(n,0)+'</div></div><div class="iPrint"></div>';
+}
+function printCut(n,model){
+ const c=cuts[n];
+ return (c.legend||'')+c.states.map((_,i)=>'<div class="iPair"><div class="iArt">'+cutFrame(n,i,model)+'</div>'+cutSummary(n,i)+'</div>').join('');
+}
+function drawCut(frame,i){
+ const n=+frame.dataset.fig;
+ cutChoices[n]=i;
+ for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
+ frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
+ frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+}
+function mountCuts(main){
+ for(const f of main.querySelectorAll('.iCut')){
+   if(cutChoices[f.dataset.fig])drawCut(f,cutChoices[f.dataset.fig]);
+   f.onclick=e=>{const b=e.target.closest('[data-cut]');if(b)drawCut(f,+b.dataset.cut)};
+ }
+}
+
+cuts[2]={
+ question:'Что изменилось на ребре после контакта с упором?',
+ states:[
+ ['Вмятина','В рамке одно ребро. Металл и наружная линия плёнки прогнуты вместе.','Локальная нагрузка могла смять ребро. На этом сечении разрыва слоя не видно.','В M9 сравните профиль с соседним ребром в скользящем свете. Отдельно проверьте целостность покрытия.'],
+ ['Скол','Линия металла прямая, слой прерывается между двумя кромками.','В месте контакта оголилась основа. Сам скол ещё не указывает, где он возник.','В M9 осмотрите участок с увеличением. Сопоставьте след с упором, упаковкой и фотографией до укладки.']
+ ],
+ cap:'Условный удар по одному ребру. На увеличении 1 — покрытие, 2 — металл в разрезе. Вмятина и скол могут сочетаться.',
+ draw(i){return [
+ plane('Точка контакта · вид сверху',p=>
+  rect(44,59,220,128,p('part'),'edge',2,5)+series(2,j=>rect(27,65+j*89,254,26,p('tube'),'edge',2,6))+
+  series(7,j=>rect(50+30*j,48,13,150,'s1','edge',2,3))+
+  rect(210,14,90,17,p('steel'),'ink',2)+arrow(236,30,236,48,'bad',3,8)+zone(217,39,39,32)+tag(166,22,'А',218,42)),
+ plane('А · поперечный разрез',p=>{
+  const face=i?'M25 95H299':'M25 95H90C130 95 130 139 162 139S194 95 234 95H299';
+  return path(face+'V193H25Z','ink',2,p('al'))+
+   path(i?'M25 89H128L136 94M190 94L197 89H299':'M25 89H90C130 89 130 133 162 133S194 89 234 89H299','info',9)+
+   axis(19,95,305,95)+arrow(162,18,162,i?87:125,'bad',3)+big(101,39,'Удар')+
+   tag(258,44,'1',222,89)+tag(68,158,'2',111,139);
+ })]}
+};
+cuts[4]={
+ question:'Какие кромки закрывает картон и где нужен свободный доступ?',
+ states:[['Торцевая защита','А — длинные накладки на кромках рёбер. Б — уголки на концах. Точки показывают картон, штриховая линия — контур плёнки.','Сегменты располагают снаружи первичной плёнки. Положение окон задано относительно коллекторов и пробки.','Проверьте оба торца. Картон не должен заходить в окна резьбы Р и нижней пробки П либо давить на них.']],
+ cap:'Один торец секции в общем масштабе. Слева накладки разнесены в стороны, справа показана посадка. Окно в картоне не требует разрыва плёнки.',
+ draw(){return [0,1].map(fit=>plane(fit?'После установки':'До установки',p=>{
+  let s=rect(111,19,102,181,p('part'),'edge',2,8)+series(5,j=>line(120+21*j,24,120+21*j,194,'edge',2))+
+   rect(150,185,24,26,p('steel'),'ink',2,2);
+  for(const y of [55,157])s+=dot(162,y,32,p('tube'),'edge',2)+dot(162,y,22,'s1','ink',2)+dot(162,y,18,'none','edge')+big(162,y+7,'Р');
+  s+=zone(106,14,112,191,'info')+tag(238,201,'П',173,205);
+  for(const side of [-1,1]){
+   const x=162+side*(58+(fit?0:44));
+   s+=group(`translate(${x} 0) scale(${-side} 1)`,rect(-7,46,19,127,p('poly'),'ink',2)+
+    path('M-8 46V7H32V25H10V46ZM-8 173V212H32V194H10V173Z','ink',2.4,p('poly')));
+   if(!fit)s+=arrow(x-side*16,110,x-side*42,110,'info',2.5);
+  }
+  return s+tag(fit?43:20,112,'А',fit?104:60,112)+tag(fit?277:303,24,'Б',fit?218:262,22);
+ })) }
+};
+cuts[7]={
+ question:'Где проходит одна лента и на что она опирается у кромки?',
+ states:[['Замкнутый контур','Выделено одно сечение А–А. Уголки У лежат между лентой и грузом. Стык С расположен на прямом участке сверху.','Одна и та же петля проходит по бокам и под настилом в свободном промежутке между опорами. На разрезе опоры за лентой показаны штрихом.','Проследите петлю от стыка до стыка. Сверьте проход снизу, уголки, способ соединения и натяжение с картой конкретной упаковки.']],
+ cap:'Пример для схемы PK08 с двумя стопами по девять мест. Показана одна лента. Число лент, схема опор и положение стыка зависят от поддона и оборудования.',
+ draw(){return [
+ plane('Сверху · 2 × 9 мест',p=>rect(29,40,266,170,p('steel'),'edge',2)+
+  series(2,j=>rect(39,48+j*78,246,74,'s1','ink',2,3)+rect(72,72+78*j,76,31,'s1')+big(111,95+78*j,'9 мест'))+
+  series(3,j=>rect(48+j*99,43,27,163,'none','edge',1.8,0,'stroke-dasharray="6 4"'))+
+  rect(198,46,9,158,'accent','ink',1)+rect(194,85,17,28,p('tube'),'ink',2)+axis(202,29,202,220)+big(202,23,'А–А')),
+ plane('А–А · поперёк настила',p=>{
+  let s=rect(28,173,268,16,p('steel'),'ink',2)+series(3,j=>zone(46+97*j,190,38,27,'dim'));
+  for(const x of [51,164])s+=series(9,j=>rect(x,47+j*14,109,14,'s2','edge',1.3,1));
+  s+=path('M42 84V38H88V47H51V84ZM282 84V38H236V47H273V84Z','ink',2,p('poly'));
+  const strap='M42 32H282Q289 32 289 39V156L303 176V190Q303 197 296 197H28Q21 197 21 190V176L35 156V39Q35 32 42 32Z';
+  return s+path(strap,'ink',8)+path(strap,'accent',4)+rect(99,24,44,16,p('tube'),'ink',2,2)+
+   tag(121,87,'С',121,33)+tag(208,85,'У',252,43);
+ })]}
+};
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
@@ -1047,6 +1170,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ if(cuts[n])return '<div class="blk figwrap iFrame iNew iCut" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+cutBody(n,inside)+'<div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  return '<div class="blk figwrap iFrame'+(scene?' iNew iProcess':name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
    head+(scene?sceneBody(n,inside,local):active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
@@ -1126,6 +1251,10 @@ function configure(){
 
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCut')){
+   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   frame.classList.add('has-print');
+ }
  stopScene();
  for(const frame of document.querySelectorAll('.iProcess')){
    frame.querySelector('.iPrint').innerHTML=printScene(+frame.dataset.fig);
@@ -1143,6 +1272,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ mountCuts(main);
  if(!initialized){
    initialized=true;
    main.addEventListener('click',sceneClick);
@@ -1180,7 +1310,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,scanFlow,matchesLoad,pkCalc,filmStep,sceneFrame,sceneRow,printScene};
+return {cutFrame,printCut,block,mount,stage,scanFlow,matchesLoad,pkCalc,filmStep,sceneFrame,sceneRow,printScene};
 })();
 
 const FIGS={
@@ -1200,32 +1330,9 @@ b+=T(360,198,"Прослеживаемость: код изделия → сос
 b+=PP("M16,214 h92","bd",1.8,"4 4")+T(116,218,"брак операции → изоляция и доработка, не на паллет","tB ts");
 b+=T(360,238,"Конкретные модели и стыки линий уточняют по паспортам оборудования (раздел R4).","tD ts","middle");
 return S(720,248,b);},
-2:()=>{let b=T(360,24,"Карта повреждений радиатора при упаковке и перевозке","tI tb","middle");
-b+=RC(60,52,360,150,"fS sL","",8);
-b+=RC(60,58,360,18,"fS2 sL","",4)+RC(60,178,360,18,"fS2 sL","",4);
-for(let i=0;i<9;i++){b+=RC(82+i*36,76,20,102,"fS2 sL","",3);}
-[[53,61],[420,61],[53,181],[420,181]].forEach(([x,y])=>{b+=RC(x,y,7,12,"fS sL","",2);});
-const pts=[[128,126,"1"],[408,108,"2"],[240,187,"3"],[57,67,"4"],[308,126,"5"]];
-pts.forEach(([x,y,n])=>{b+=CC(x,y,11,"fD")+`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${n}</text>`;});
-const lg=[["1","рёбра: вмятины от точечных ударов"],["2","торцы секций"],["3","коллектор и стыки"],["4","резьбы, пробки, ниппели"],["5","порошковое покрытие: сколы"]];
-lg.forEach((l,i)=>{const y=70+i*34;b+=CC(470,y-4,10,"fD")+`<text x="470" y="${y}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${l[0]}</text>`+T(488,y+4,l[1],"tD ts");});
-b+=T(360,230,"Защищают сегментами, плёнкой и устойчивой укладкой — по точкам карты, а не «вокруг вообще».","tD ts","middle");
-return S(720,248,b);},
+2:()=>ILL.cutFrame(2),
 3:()=>ILL.sceneFrame(3,0),
-4:()=>{let b=T(360,24,"Радиатор и зоны защиты картонными сегментами","tI tb","middle");
-b+=RC(70,52,380,150,"fS sL","",8);
-b+=RC(70,58,380,18,"fS2 sL","",4)+RC(70,178,380,18,"fS2 sL","",4);
-for(let i=0;i<9;i++){const x=92+i*38;b+=RC(x,76,22,102,"fS2 sL","",3);}
-b+=T(260,132,"секции радиатора","tD ts","middle");
-b+=RC(62,44,396,166,"fN",'stroke="var(--cyan)" stroke-width="1.6" stroke-dasharray="7 4"',10)+T(70,38,"первичная термоусаживаемая плёнка","tC");
-b+=RC(48,144,54,66,"fW",'fill-opacity=".22" stroke="var(--warn)" stroke-width="1.4"',4)+T(75,180,"торцевой","tW ts","middle");
-b+=RC(418,144,54,66,"fW",'fill-opacity=".22" stroke="var(--warn)" stroke-width="1.4"',4)+T(445,180,"сегмент","tW ts","middle");
-b+=RC(48,44,34,22,"fW",'fill-opacity=".22" stroke="var(--warn)" stroke-width="1.4"',3)+RC(438,44,34,22,"fW",'fill-opacity=".22" stroke="var(--warn)" stroke-width="1.4"',3);
-b+=T(30,232,"уголки закрывают кромки рёбер при ударах","tD ts");
-b+=T(494,102,"торцевой сегмент","tW ts");
-b+=T(372,232,"сегменты не должны закрывать резьбы и пробки","tB ts");
-b+=L(490,106,466,150,"wn","3 3");
-return S(720,252,b);},
+4:()=>ILL.cutFrame(4),
 5:()=>{let b=T(360,24,"Узел маркировки: печать, нанесение, верификация кода","tI tb","middle");
 const box=(x,y,w,h,t,sub,c="fS2 sL")=>{b+=RC(x,y,w,h,c,"",8)+T(x+w/2,y+26,t,"tI ts","middle")+(sub?T(x+w/2,y+44,sub,"tD ts","middle"):"");};
 box(16,60,140,56,"1 · Данные кода","задание / WMS");
@@ -1252,16 +1359,7 @@ b+=RC(sx-6,342,116,16,"fW",'fill-opacity=".35" stroke="var(--warn)" stroke-width
 b+=T(sx+52,374,"×9 слоёв + поддон","tD ts","middle");
 b+=T(sx+52,410,"высота = слои × h + поддон","tD ts","middle");
 return S(720,428,b);},
-7:()=>{let b=T(360,24,"Стреппинг паллета: лента, натяжение, защитные уголки","tI tb","middle");
-b+=RC(150,70,420,150,"fS2 sL","",8);
-b+=RC(130,220,460,18,"fW",'fill-opacity=".35" stroke="var(--warn)" stroke-width="1.2"',3)+T(360,254,"поддон","tD","middle");
-[225,360,495].forEach(x=>{b+=L(x,66,x,238,"ac","",3);b+=RC(x-14,64,28,10,"fW",'fill-opacity=".45" stroke="var(--warn)" stroke-width="1.2"',2);});
-b+=RC(266,134,188,24,"fS sL","",6)+T(360,150,"упакованные радиаторы","tI ts","middle");
-b+=T(360,282,"уголок под лентой распределяет давление и не режет плёнку","tW ts","middle");
-b+=T(592,108,"лента","tA")+L(588,104,498,88,"ac");
-b+=T(592,196,"натяжение","tW ts")+L(588,190,498,154,"wn","3 3");
-b+=T(16,108,"скрепление / сварка","tD ts")+L(132,104,222,92,"ln");
-return S(720,300,b);},
+7:()=>ILL.cutFrame(7),
 8:()=>ILL.sceneFrame(8,0),
 9:()=>ILL.scanFlow(),
 10:()=>ILL.stage(),
@@ -1423,7 +1521,7 @@ const PARTS=[
         blocks: [
           FIG(
             2,
-            "Карта точек повреждения радиатора: тонкие рёбра принимают точечные удары, торцы секций скалываются о соседние изделия и стенки паллета, коллектор и стыки чувствительны к перекосам, резьбы и пробки нельзя закрывать картоном и плёнкой с усилием, порошковое покрытие скалывается по кромкам. Защитные элементы ставят именно на эти точки."
+            "Условный удар по одному ребру. На увеличении 1 — покрытие, 2 — металл в разрезе. Вмятина и скол могут сочетаться."
           ),
           TB(
             ["Зона радиатора", "Что повреждается", "Чем защищают"],
@@ -1746,7 +1844,7 @@ const PARTS=[
         blocks: [
           FIG(
             4,
-            "Радиатор после первичной плёнки и зоны установки картонных сегментов: торцевые сегменты закрывают кромки рёбер на торцах секций, угловые элементы распределяют давление. Сегменты не должны закрывать резьбы и пробки и не должны иметь острых кромок внутрь к покрытию."
+            "Один торец секции в общем масштабе. Слева накладки разнесены в стороны, справа показана посадка. Окно в картоне не требует разрыва плёнки."
           ),
           PROT(
             "Порядок установки сегментов",
@@ -2070,7 +2168,7 @@ const PARTS=[
         blocks: [
           FIG(
             7,
-            "Схема стреппинга: ленты проходят поверх груза, по бокам и под поддоном, на верхних углах под ленту ставят защитные уголки. Натяжение ленты — параметр линии Cyklop из техкарты; виджет ниже считает напряжение в ленте и запас до прочности её паспорта."
+            "Пример для схемы PK08 с двумя стопами по девять мест. Показана одна лента. Число лент, схема опор и положение стыка зависят от поддона и оборудования."
           ),
           WID("strapcalc", "Напряжение и запас строп-ленты (учебная модель)"),
           TB(

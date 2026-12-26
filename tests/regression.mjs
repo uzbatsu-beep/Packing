@@ -272,6 +272,18 @@ t("plan current catalog limit 22", planCurrent.includes("Каталог дефе
     ill.sceneRow(8,7).join("/") === "3/2/500/250", "PK08 · подъём за половину, один и два оборота");
   check(ill.filmStep(500,0) === 500 && ill.filmStep(500,50) === 250 && ill.filmStep(500,75) === 125,
     "M12 · нулевой и частичный нахлёст");
+// ILL-06. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[2, ["Вмятина", "Скол"]], [4, ["Торцевая защита"]], [7, ["Замкнутый контур"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-06 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-06 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-06 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-06 · ${n} · геометрия и пояснения`);
+    });
+  }
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
