@@ -130,19 +130,32 @@ export default async function verifyIllustrations(document) {
     book();
     for (const [part, code, field, value, key, result] of cases) {
       await show(part);
-      const control = document.getElementById(field);
+      // Navigation replaces the form DOM, so always use the current control.
+      const control = () => document.getElementById(field);
       const input = v => {
-        control.value = v;
-        control.dispatchEvent(new win.Event("input", { bubbles: true }));
+        const el = control();
+        el.value = v;
+        el.dispatchEvent(new win.Event("input", { bubbles: true }));
       };
-      input("");
-      book(code, false);
-      check(control.value === "", code + " unexpected form reset");
       input(value);
       const active = book(code, true);
-      check(active[key] === result && control.value === String(value), code + " changed input");
+      check(active[key] === result && control().value === String(value), code + " changed input");
+      input("");
+      book(code, false);
+      check(control().value === "", code + " unexpected form reset");
       await show(4);
-      check(JSON.stringify(book(code, true)) === JSON.stringify(active), code + " offscreen snapshot");
+      check(!control(), code + " calculator is still mounted");
+      book(code, false); // Must warn even when the calculator is not mounted.
+      await show(part);
+      check(control().value === "", code + " cleared input was replaced on return");
+      input(0); // An explicit zero gap is valid; an empty field is not.
+      await show(4);
+      check(book(code, true)[key] === 0, code + " offscreen explicit zero");
+      await show(part);
+      check(control().value === "0", code + " explicit zero was not preserved");
+      input(value);
+      await show(4);
+      check(JSON.stringify(book(code, true)) === JSON.stringify(active), code + " restored offscreen snapshot");
     }
   } finally {
     win.print = print;

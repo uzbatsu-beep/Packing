@@ -3114,7 +3114,13 @@ b+=`<rect x="${sx+25}" y="${oy+barH}" width="100" height="10" rx="2" class="fW" 
 // Preserve the shared physical scale, extending the frame for deeper pallets.
 const viewH=Math.max(206,oy+ph+16);
 return`<svg class="fig" viewBox="0 0 540 ${viewH}" aria-hidden="true">${b}</svg>`;};
-const calc=()=>{const l=parseFloat($("#plL",root).value),b=parseFloat($("#plB",root).value),h=parseFloat($("#plH",root).value),gap=parseFloat($("#plGap",root).value),m=parseFloat($("#plM",root).value),lay=parseFloat($("#plLayers",root).value),tare=parseFloat($("#plTare",root).value),ph=parseFloat($("#plPalH",root).value),pal=$("#plPallet",root).value;if(!snapshot)setWS({plL:l,plB:b,plH:h,plGap:gap,plM:m,plLayers:lay,plTare:tare,plPalH:ph,plPallet:pal});
+const calc=()=>{const l=parseFloat($("#plL",root).value),b=parseFloat($("#plB",root).value),h=parseFloat($("#plH",root).value),gap=parseFloat($("#plGap",root).value),m=parseFloat($("#plM",root).value),lay=parseFloat($("#plLayers",root).value),tare=parseFloat($("#plTare",root).value),ph=parseFloat($("#plPalH",root).value),pal=$("#plPallet",root).value;
+if(!snapshot){
+ // Отсутствующий ключ получает пример; очищенное поле должно оставаться пустым и при печати из другой части.
+ const inputValue=n=>Number.isFinite(n)?n:"";
+ setWS({plL:inputValue(l),plB:inputValue(b),plH:inputValue(h),plGap:inputValue(gap),
+  plM:inputValue(m),plLayers:inputValue(lay),plTare:inputValue(tare),plPalH:inputValue(ph),plPallet:pal});
+}
 if(!(l>0&&b>0&&h>0&&gap>=0&&m>0&&lay>=1&&tare>=0&&ph>0)){if(snapshot)return null;ILL.syncLayer8(root,null);$("#plVerdict",root).innerHTML=`<span class="badge b-warn">проверьте габариты, массу и число слоёв</span>`;["plLayer","plTotal","plHeight","plGross"].forEach(id=>setOut(root,id,"—"));$("#plSvg",root).innerHTML="";return;}
 const[dims,limS]=pal.split("|"),[PL,PW]=dims.split("x").map(Number),maxKg=limS?Number(limS):1500,lays=Math.floor(lay);
 const nx1=Math.floor((PL+gap)/(l+gap)),ny1=Math.floor((PW+gap)/(b+gap)),n1=nx1*ny1;
