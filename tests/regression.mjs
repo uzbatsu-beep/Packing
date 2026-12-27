@@ -284,6 +284,22 @@ t("plan current catalog limit 22", planCurrent.includes("Каталог дефе
     });
   }
 
+// ILL-08. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[1, ["Маршрут", "Расхождение"]], [5, ["Совпадение", "Нет чтения", "Чужой код"]], [6, ["Пример 500/10", "Калькулятор M10"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-08 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-08 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-08 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-08 · ${n} · геометрия и пояснения`);
+    });
+  }
+  const def8=ill.layer8(1200,800,580,780,2,1,0);
+  check(def8.x===20 && def8.y===10 && def8.nx*def8.ny===2 && !ill.layer8(1200,800,1500,780,0,1,0),'PK06 · отступы и отсутствие места');
+  check(ill.layer8(1200,800,580,780,2,1,10).x===15,'PK06 · зазор учтён один раз');
+  check(['Шаг 4','Проверка чтения','Проверка привязки'].every((t,i)=>ill.cutFrame(5,i).includes(t)),'PK05 · три исхода');
+
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

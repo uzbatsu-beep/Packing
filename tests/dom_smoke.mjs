@@ -371,6 +371,53 @@ t("ILL-05.2 · возврат в модуль", document.querySelector("#main .i
   }
 }
 
+{
+// ILL-08. Выбор сохраняется после печати и перехода в другую часть.
+  const cutsByPart={"1": [1], "2": [5], "3": [6]};
+  const cutPart=async id=>{
+    document.querySelector(`[data-part-btn="${id}"]`).click();
+    await new Promise(resolve=>setTimeout(resolve,150));
+  };
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const f=document.querySelector(`#main .iGraph[data-fig="${n}"]`);
+      const buttons=[...f.querySelectorAll('[data-cut]')];
+      const count=Math.max(1,buttons.length);
+      for(const b of buttons){
+        b.focus();
+        b.click();
+        t('ILL-08 · выбор '+n+' · '+b.textContent,document.activeElement===b &&
+          b.getAttribute('aria-pressed')==='true' && f.querySelector('.iSummary strong').textContent===b.textContent);
+      }
+      window.dispatchEvent(new window.Event("beforeprint"));
+      t('ILL-08 · печать '+n,f.querySelectorAll('.iPrint .iPair').length===count);
+      window.dispatchEvent(new window.Event("afterprint"));
+      t('ILL-08 · возврат '+n,!f.querySelector('.iPrint svg') &&
+        (!buttons.length || buttons[count-1].getAttribute('aria-pressed')==='true'));
+    }
+  }
+  for(const [part,numbers] of Object.entries(cutsByPart)){
+    await cutPart(part);
+    for(const n of numbers){
+      const options=document.querySelectorAll(`#main .iGraph[data-fig="${n}"] [data-cut]`);
+      if(options.length)t('ILL-08 · выбор после перехода '+n,options[options.length-1].getAttribute('aria-pressed')==='true');
+    }
+  }
+}
+
+{
+  document.querySelector('[data-part-btn="3"]').click();
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const f=document.querySelector('[data-ill="PK06"]');
+  f.querySelector('[data-cut="1"]').click();
+  setv('#plL','780');setv('#plB','580');setv('#plLayers','9');setv('#plM','14');
+  for(const gap of ['0','10','','0']){
+    setv('#plGap',gap);
+    t('PK06 · зазор '+gap,gap ? f.cutModel.x===20-Number(gap)/2 && f.cutModel.y===10 : !f.cutModel && f.querySelector('.iArt').textContent.includes('Нет раскладки'));
+  }
+}
+
 t("console clean", errors.length === 0, errors.join(" | "));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
