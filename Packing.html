@@ -413,7 +413,7 @@ body.light .figwrap.iFrame{background:var(--s1)}
 .iFrame .iView{max-width:100%;overflow:auto;overscroll-behavior-x:contain;outline-offset:-3px;background:var(--s1);border-radius:6px}
 .iFrame .iArt{margin:auto;min-width:0}
 .iFrame .figcap{margin:0;padding:12px 16px;font:400 .94rem/1.52 var(--txt);text-align:left;color:var(--body);border-top:1px solid var(--line)}
-.iFrame .figcap b{color:var(--ink)}
+.iFrame .figcap b{color:var(--ink);font-size:inherit}
 .figwrap.iNew{--page:#0a0d12;--s1:#10151d;--s2:#161d28;--s3:#1f2936;--ink:#ece7dd;--body:#c7ccd6;--dim:#a1aec2;--line:#354153;--grid:#212b39;--edge:#97a9c1;--accent:#65dec7;--wash:#183831;--info:#4fb3ff;--cyan:#38c8ff;--warn:#ffb02e;--bad:#ff6677;--ok:#41d98d;--violet:#c07bff;--al:#334859;--backMetal:#1d3448;--highMetal:#46627a;--lowMetal:#233445;--hole:#0a0d12;--liquid:#532f14;--glow:#764119;--air:#152a38;--accentFG:#102322;--guide:#7589a4;--shadow:none;color-scheme:dark}
 body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
 .iFrame.iNew .iArt{min-width:min(100%,620px)}
@@ -573,6 +573,9 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
 }
 @media print{
  .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iCut.has-print>.iBar,.iCut.has-print>.figcap{display:none!important}
+ .iCut .iPrintTitle{display:block;font:bold 11pt/1.35 var(--txt);margin:0 0 5pt}
+ .iCut .iPrintCaption{margin-top:6pt;border-top:1px solid #bbb;padding-top:5pt}
  .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
  .iCut .iPrint .iSection svg.ill{max-height:47mm}
  .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
@@ -1275,10 +1278,10 @@ function redraw(){
  drawing.setAttribute('aria-describedby',desc.id);
  const width=+drawing.getAttribute('width');
  const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
- const fit=Math.min(w,compact?w:w);
+ const fit=w;
  art.style.width=Math.round(fit*zoom)+'px';
  viewport.style.maxHeight=zoom===1?'none':'75vh';
- const minSize=Math.min(21,Math.ceil(target*width/fit*10)/10);
+ const minSize=Math.ceil(target*width/fit*10)/10;
  for(const t of drawing.querySelectorAll('text'))if(+t.getAttribute('font-size')<minSize)t.style.fontSize=minSize+'px';
  const legend=root.querySelector('.iLegend'),keys=pkLegend();
  if(legend.innerHTML!==keys)legend.innerHTML=keys;
@@ -1339,7 +1342,18 @@ function configure(){
 }
 function preparePrint(){
  for(const frame of document.querySelectorAll('.iCut')){
-   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   // При переносе между видами заголовок и подпись остаются со своей схемой.
+   const paper=frame.querySelector('.iPrint');
+   paper.innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   const pairs=paper.querySelectorAll('.iPair');
+   const title=frame.querySelector('.iBar strong').cloneNode(true);
+   title.className='iPrintTitle';
+   const caption=frame.querySelector('.figcap').cloneNode(true);
+   caption.className='iPrintCaption';
+   const legend=paper.querySelector('.iLegend');
+   if(legend)pairs[0].prepend(legend);
+   pairs[0].prepend(title);
+   pairs[pairs.length-1].append(caption);
    frame.classList.add('has-print');
  }
  stopScene();
@@ -1348,6 +1362,11 @@ function preparePrint(){
    frame.classList.add('has-print');
  }
  for(const target of document.querySelectorAll('[data-ill="PK10"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
+ // Ссылки в легендах добавляются вместе с печатными видами.
+ for(const link of document.querySelectorAll('#printAllHost a[href^="#p"]')){
+   const href=link.getAttribute('href');
+   if(/^#p[1-4](?:-|$)/.test(href))link.setAttribute('href','#print-'+href.slice(1));
+ }
 }
 function printed(){
  const s=st.PK10;
@@ -3073,7 +3092,7 @@ if(code.length===18){const ok=+code[17]===chk;$("#ssB",root).innerHTML=ok?`<span
 else{$("#ssB",root).innerHTML=`<span class="badge b-good">SSCC-18 сформирован</span>`;}};
 $("#eaCode",root).addEventListener("input",calcEan);$("#dmInput",root).addEventListener("input",calcDm);$("#ssInput",root).addEventListener("input",calcSscc);
 calcEan();calcDm();calcSscc();},
-palletcalc(root){
+palletcalc(root,snapshot=false){
 const PRE=[["Кейс 500/10",780,580,120,14,9],["350/8",660,440,120,11,8],["500/12",980,580,120,17,8],["Панельный",1020,520,130,28,6]];
 root.innerHTML=`<div class="preset-bar"><span class="plab">Упакованный радиатор:</span>${PRE.map((p,i)=>`<button type="button" class="mini-btn" data-ppre="${i}">${p[0]}</button>`).join("")}</div>
 <div class="w-grid">${field("Длина штучной упаковки","мм",`type="number" id="plL" step="10" min="100" max="3000" value="${av("plL",780)}"`)}${field("Ширина штучной упаковки","мм",`type="number" id="plB" step="10" min="100" max="3000" value="${av("plB",580)}"`)}${field("Толщина слоя (высота штуки)","мм",`type="number" id="plH" step="5" min="20" max="1000" value="${av("plH",120)}"`)}${field("Зазор между штуками","мм",`type="number" id="plGap" step="5" min="0" max="100" value="${av("plGap",0)}"`)}${field("Масса одной штуки","кг",`type="number" id="plM" step="0.1" min="0.1" max="200" value="${av("plM",14)}"`)}${field("Слоёв на паллете","",`type="number" id="plLayers" step="1" min="1" max="30" value="${av("plLayers",9)}"`)}${field("Тара поддона","кг",`type="number" id="plTare" step="1" min="5" max="80" value="${av("plTare",25)}"`)}${field("Высота поддона","мм",`type="number" id="plPalH" step="1" min="80" max="220" value="${av("plPalH",144)}"`)}
@@ -3095,17 +3114,20 @@ b+=`<rect x="${sx+25}" y="${oy+barH}" width="100" height="10" rx="2" class="fW" 
 // Preserve the shared physical scale, extending the frame for deeper pallets.
 const viewH=Math.max(206,oy+ph+16);
 return`<svg class="fig" viewBox="0 0 540 ${viewH}" aria-hidden="true">${b}</svg>`;};
-const calc=()=>{const l=parseFloat($("#plL",root).value),b=parseFloat($("#plB",root).value),h=parseFloat($("#plH",root).value),gap=parseFloat($("#plGap",root).value),m=parseFloat($("#plM",root).value),lay=parseFloat($("#plLayers",root).value),tare=parseFloat($("#plTare",root).value),ph=parseFloat($("#plPalH",root).value),pal=$("#plPallet",root).value;setWS({plL:l,plB:b,plH:h,plGap:gap,plM:m,plLayers:lay,plTare:tare,plPalH:ph,plPallet:pal});
-if(!(l>0&&b>0&&h>0&&gap>=0&&m>0&&lay>=1&&tare>=0&&ph>0)){ILL.syncLayer8(root,null);$("#plVerdict",root).innerHTML=`<span class="badge b-warn">проверьте габариты, массу и число слоёв</span>`;["plLayer","plTotal","plHeight","plGross"].forEach(id=>setOut(root,id,"—"));$("#plSvg",root).innerHTML="";return;}
+const calc=()=>{const l=parseFloat($("#plL",root).value),b=parseFloat($("#plB",root).value),h=parseFloat($("#plH",root).value),gap=parseFloat($("#plGap",root).value),m=parseFloat($("#plM",root).value),lay=parseFloat($("#plLayers",root).value),tare=parseFloat($("#plTare",root).value),ph=parseFloat($("#plPalH",root).value),pal=$("#plPallet",root).value;if(!snapshot)setWS({plL:l,plB:b,plH:h,plGap:gap,plM:m,plLayers:lay,plTare:tare,plPalH:ph,plPallet:pal});
+if(!(l>0&&b>0&&h>0&&gap>=0&&m>0&&lay>=1&&tare>=0&&ph>0)){if(snapshot)return null;ILL.syncLayer8(root,null);$("#plVerdict",root).innerHTML=`<span class="badge b-warn">проверьте габариты, массу и число слоёв</span>`;["plLayer","plTotal","plHeight","plGross"].forEach(id=>setOut(root,id,"—"));$("#plSvg",root).innerHTML="";return;}
 const[dims,limS]=pal.split("|"),[PL,PW]=dims.split("x").map(Number),maxKg=limS?Number(limS):1500,lays=Math.floor(lay);
 const nx1=Math.floor((PL+gap)/(l+gap)),ny1=Math.floor((PW+gap)/(b+gap)),n1=nx1*ny1;
 const nx2=Math.floor((PL+gap)/(b+gap)),ny2=Math.floor((PW+gap)/(l+gap)),n2=nx2*ny2;
 const rot=n2>n1,per=rot?n2:n1,tot=per*lays,totH=lays*h+ph,gross=tot*m+tare;
-ILL.syncLayer8(root,ILL.layer8(PL,PW,rot?b:l,rot?l:b,rot?nx2:nx1,rot?ny2:ny1,gap));
+const model=ILL.layer8(PL,PW,rot?b:l,rot?l:b,rot?nx2:nx1,rot?ny2:ny1,gap);
+if(snapshot)return model;
+ILL.syncLayer8(root,model);
 setOut(root,"plLayer",per>0?fmt(per,0):"0","шт");setOut(root,"plTotal",fmt(tot,0),"шт");setOut(root,"plHeight",fmt(totH,0),"мм");setOut(root,"plGross",fmt(gross,0),"кг");
 let vd;if(per<=0)vd=["b-bad","штука не укладывается на поддон без свеса"];else if(gross>maxKg)vd=["b-bad",`превышена нагрузка поддона (>${maxKg} кг)`];else if(totH>1800)vd=["b-warn",`вариант ${rot?"повёрнутый":"прямой"} · высота >1800 мм, проверить устойчивость`];else vd=["b-good",`вариант ${rot?"повёрнутый":"прямой"} · ${per} шт в слое, без свеса`];
 $("#plVerdict",root).innerHTML=`<span class="badge ${vd[0]}">${vd[1]}</span>`;
 $("#plSvg",root).innerHTML=draw(PL,PW,rot?b:l,rot?l:b,rot?nx2:nx1,rot?ny2:ny1,gap,lays,totH,Math.round(gross),maxKg);};
+if(snapshot)return calc();
 $$("[data-ppre]",root).forEach(b=>b.addEventListener("click",()=>{const p=PRE[+b.dataset.ppre];$("#plL",root).value=p[1];$("#plB",root).value=p[2];$("#plH",root).value=p[3];$("#plM",root).value=p[4];$("#plLayers",root).value=p[5];calc();}));
 $$("input,select",root).forEach(i=>{i.addEventListener("input",calc);i.addEventListener("change",calc);});calc();},
 strapcalc(root){
@@ -3313,13 +3335,13 @@ function controlHTML(id){const c=CONTROL[id];if(!c)return "";
 return `<div class="blk"><h3 class="sub">Цели и контроль</h3><div class="rules" style="margin-top:12px"><h4>После изучения модуля вы сможете</h4><ul>${c.g.map(x=>`<li>${x}</li>`).join("")}</ul></div><ol class="prot" style="margin-top:14px">${c.q.map(([q,a])=>`<li><div>${q}<details class="hint"><summary>ответ</summary><span>${a}</span></details></div></li>`).join("")}</ol></div>`;}
 function buildPartHTML(pid,forPrint=false){
 const part=PARTS[pid-1];
-let h=`<section class="cover rv${forPrint?" on":""}" ${forPrint?"":`id="cover" data-spy="cover"`}>${forPrint?"":`<span class="anchor-target" tabindex="-1" id="p${pid}"></span>`}<div class="wm">0${pid}</div><div class="eyebrow">${part.kick}</div><h1>${part.title}</h1><p class="lead">${linkTerms(part.lead)}</p>
+let h=`<section class="cover rv${forPrint?" on":""}" ${forPrint?`id="print-p${pid}"`:`id="cover" data-spy="cover"`}>${forPrint?"":`<span class="anchor-target" tabindex="-1" id="p${pid}"></span>`}<div class="wm">0${pid}</div><div class="eyebrow">${part.kick}</div><h1>${part.title}</h1><p class="lead">${linkTerms(part.lead)}</p>
 <div class="stats">${part.stats.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
 <div class="ctas">${part.ctas.map(([t,a,primary])=>`<a class="${primary?"btn":"btn-ghost"}" data-go="${pid}|${a}" href="#p${pid}-${a}">${t} →</a>`).join("")}</div>
 ${part.coverCal.map(blockHTML).join("")}</section>`;
-part.modules.forEach((m,i)=>{h+=`<section class="module rv${forPrint?" on":""}" ${forPrint?"":`id="${m.id}" data-spy="${m.id}"`} style="--d:${Math.min(i*0.03,0.15)}s">${forPrint?"":`<span class="anchor-target" tabindex="-1" id="p${pid}-${m.id}"></span>`}<div class="m-head"><div class="m-num">${m.num}</div><h2>${m.title}</h2></div><p class="m-lead">${linkTerms(m.lead)}</p>${m.blocks.map(blockHTML).join("")}${controlHTML(m.id)}</section>`;});
+part.modules.forEach((m,i)=>{h+=`<section class="module rv${forPrint?" on":""}" ${forPrint?`id="print-p${pid}-${m.id}"`:`id="${m.id}" data-spy="${m.id}"`} style="--d:${Math.min(i*0.03,0.15)}s">${forPrint?"":`<span class="anchor-target" tabindex="-1" id="p${pid}-${m.id}"></span>`}<div class="m-head"><div class="m-num">${m.num}</div><h2>${m.title}</h2></div><p class="m-lead">${linkTerms(m.lead)}</p>${m.blocks.map(blockHTML).join("")}${controlHTML(m.id)}</section>`;});
 const sm=part.summary,smId=sm.id||"summary";
-h+=`<section class="module rv${forPrint?" on":""}" ${forPrint?"":`id="${smId}" data-spy="${smId}"`}>${forPrint?"":`<span class="anchor-target" tabindex="-1" id="p${pid}-${smId}"></span>`}<div class="m-head"><div class="m-num">Σ</div><h2>${sm.title}</h2></div><div class="blk cols">${sm.cols.map(c=>`<div class="colcard tone-${c.tone}"><h3><span class="dot"></span>${c.h}</h3><ul>${c.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`;
+h+=`<section class="module rv${forPrint?" on":""}" ${forPrint?`id="print-p${pid}-${smId}"`:`id="${smId}" data-spy="${smId}"`}>${forPrint?"":`<span class="anchor-target" tabindex="-1" id="p${pid}-${smId}"></span>`}<div class="m-head"><div class="m-num">Σ</div><h2>${sm.title}</h2></div><div class="blk cols">${sm.cols.map(c=>`<div class="colcard tone-${c.tone}"><h3><span class="dot"></span>${c.h}</h3><ul>${c.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`;
 if(sm.final)h+=blockHTML(CAL("acc","Финальная логика специалиста",sm.final));
 if(pid!==4)h+=`<div class="blk"><h3 class="sub" style="margin-top:22px">Приоритет доказательств</h3></div>`+blockHTML(CHAIN(pid===3?[...CHAIN_STD.slice(0,6),"Результаты контроля и статистика"]:CHAIN_STD));
 h+="</section>";
@@ -3368,7 +3390,27 @@ $("#scrim").addEventListener("click",()=>document.body.classList.remove("toc-ope
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.body.classList.remove("toc-open");qzClose();}});
 $("#printBtn").addEventListener("click",()=>window.print());
 document.addEventListener("click",e=>{if(!e.target.closest("#printAllBtn"))return;
-const host=$("#printAllHost");host.innerHTML=PARTS.map((p,i)=>`${i?'<div class="print-part-break"></div>':""}<div class="print-part">${buildPartHTML(p.id,true)}</div>`).join("");
+const host=$("#printAllHost");
+// Отдельная разметка для печати. Формы и сохранённые значения не меняем.
+const book=document.createElement("template");
+book.innerHTML=PARTS.map((p,i)=>`${i?'<div class="print-part-break"></div>':""}<div class="print-part">${buildPartHTML(p.id,true)}</div>`).join("");
+const pages=book.content;
+for(const [id,widget] of [["PK06", "palletcalc"]]){
+ const selector='[data-ill="'+id+'"]';
+ const live=document.querySelector("#main "+selector);
+ const copy=pages.querySelector(selector);
+ // Учитываем и невалидный ввод в открытой части. Для других частей используем тот же расчёт.
+ copy.cutModel=live?live.cutModel:WIDGETS[widget](document.createElement("div"),true);
+}
+host.textContent="";
+for(const widget of pages.querySelectorAll(".widget[data-widget]")){
+ const body=widget.querySelector(".w-body");
+ if(body&&!body.hasChildNodes()){
+  widget.querySelector(".w-tag").textContent="в электронной версии";
+  body.remove();
+ }
+}
+host.appendChild(pages);
 $$("details.hint",host).forEach(d=>d.open=true);
 document.body.classList.add("print-all");window.print();});
 let printClosed=[];
