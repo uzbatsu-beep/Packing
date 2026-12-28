@@ -415,6 +415,8 @@ t("ILL-05.2 · возврат в модуль", document.querySelector("#main .i
   setv('#plL','780');setv('#plB','580');setv('#plLayers','9');setv('#plM','14');
   for(const gap of ['0','10','','0']){
     setv('#plGap',gap);
+    const values=f.querySelector('.iData dl').textContent;
+    t('GA-03 · PK06 · зазор '+gap,gap ? values.includes('Зазор'+gap+' мм') : values.includes('Нет раскладки')&&!values.includes(' мм'));
     t('PK06 · зазор '+gap,gap ? f.cutModel.x===20-Number(gap)/2 && f.cutModel.y===10 : !f.cutModel && f.querySelector('.iArt').textContent.includes('Нет раскладки'));
   }
 }
